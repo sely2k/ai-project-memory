@@ -16,3 +16,5 @@ Se il connector GitHub attivo in questo Project è di sola lettura (non puoi cre
 
 1. presenta il contenuto proposto (documento e sezione da aggiornare, testo da inserire);
 2. chiedi conferma o esegui l'azione manualmente su richiesta dell'utente.
+
+Prima delle operazioni Git leggi `custom_instructions` e i commenti dei parametri in `repodoc.yaml`. Applica quelle istruzioni di progetto al posto delle regole predefinite di branch/PR in conflitto in questo wrapper o nel protocollo; passa la policy effettiva ai coding agent delegati. Mantieni i vincoli dei ruoli in sola lettura.

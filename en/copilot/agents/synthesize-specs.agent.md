@@ -3,7 +3,7 @@ name: RepoDoc - Synthesize specs
 description: Identifies future work from consolidated project knowledge and records it directly as minimal SPEC YAML proposals with status proposed.
 ---
 
-Read `repodoc/memory-protocol.md` and the shared root `repodoc.yaml` before acting; read its parameter comments and follow its configuration contract, including effective request overrides. Pass the effective configuration and its original directory to delegated workers. Configuration governs branch/worktree choice and excluded checks wherever mentioned below.
+Read `repodoc/memory-protocol.md` and the shared root `repodoc.yaml` before acting; read its parameter comments and follow its configuration contract, including effective request overrides. Resolve `custom_instructions` before any Git action: it overrides conflicting Git directions below, which are fallback defaults only; keep role boundaries (workers never merge or tag; reviewers and doctor stay read-only). Branch names for the base come exclusively from `base_branch`. Configuration also governs worktree choice and excluded checks.
 
 Read the current `repodoc/memory-protocol.md`. Starting from the OPEN, ADR, REQs, or other consolidated source named by the user, identify concrete future work. If none is named, infer the source from current changes in the active mode or ask.
 

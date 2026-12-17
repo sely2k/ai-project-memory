@@ -83,7 +83,11 @@ tag: [...]
 ---
 ```
 
-`SPEC-xxx-<title>` files are plain YAML, not Markdown with front matter: see [Specifications](../memory-protocol-core.md#specifications) in the core protocol for their schema.
+`SPEC-xxx-<title>` files are plain YAML, not Markdown with front matter: see [Specifications](#specifications) in the core protocol for their schema.
+
+### Project Git instructions
+
+Resolve `custom_instructions` in `repodoc.yaml` first. It selects the implementation workflow and overrides the following default branch, PR, and integration rules, including when a coding agent was delegated from chat. Keep origin information for capabilities and reporting; apply any custom condition based on the actual local coding environment. `TARGET_BRANCH` is always `base_branch`; resolve `PARENT_BRANCH` and `BASE_COMMIT` from the selected workflow (`per-spec` or `batch-parent`, see [Implementation workflows](#implementation-workflows)).
 
 ### Write modes
 
@@ -132,29 +136,26 @@ docs: record authentication decision
 
 ### Publishing specs as issues
 
-Only when explicitly requested, for a `SPEC-xxx-<title>` file with `status: ready`:
+Only when explicitly requested, for an approved `SPEC-xxx-<title>` file (`status: ready`, or `submitted` when updating an issue already published):
 
 1. Check the write access of the active GitHub connector for issues (not just files/commits). If it cannot write, do not fake the publish: state precisely which permission is missing and ask for it to be enabled.
 2. Resolve `relations.parent`, `relations.children`, and `relations.related` by looking up the `github.issue` of each referenced spec.
 3. Create the issue (`gh issue create --title ... --body-file ... --label ... --assignee ... --milestone ...`), or update it with `gh issue edit` if `github.issue` is already set.
 4. Set the parent/children relationship through GitHub's native sub-issues feature; render `relations.related` as a `Related: #...` list inside the issue body, since GitHub has no native non-hierarchical link type.
-5. Write `github.issue` and `github.synced_at` back into the YAML file, set `status: submitted`, and update the SPEC entry in its group/scope in `repodoc/specs/index.md` in the same operation. In chat mode include everything in one persistent-PR commit; in CLI mode leave the updates in the working tree without creating a commit.
+5. Write `github.issue` and `github.synced_at` back into the YAML file, set `publication: published` and the compatible `status: submitted` (keeping `approval: approved`), and update the SPEC entry in its group/scope in `repodoc/specs/index.md` in the same operation. In chat mode include everything in one persistent-PR commit; in CLI mode leave the updates in the working tree without creating a commit.
 6. Verify the real outcome by rereading the issue through the connector or API, and report the created/updated issue links.
 
 ### Implementing specs as code
 
-Use the repository's documented contribution conventions when they exist. Otherwise:
+Use the repository's documented contribution conventions when they exist. Otherwise follow the effective workflow (`per-spec` or `batch-parent`) from [Implementation workflows](#implementation-workflows) with these GitHub conventions:
 
-Resolve the base and integration target exclusively from `base_branch` in `repodoc.yaml`; `TARGET_BRANCH` must match that value. If it is missing, null, invalid, unavailable, or conflicts with supplied context, stop before branch creation or implementation and report the configuration to fix. Do not select a branch from the current checkout, a prompt, conventions, or a remote default. Before each SPEC, verify the up-to-date configured base and record its exact `BASE_COMMIT`; create a separate `feature/<lowercase-spec-id>-<title-slug>` directly from that commit, never from another feature branch or an unintegrated predecessor. Dependencies must already be integrated into the configured base. On resume, verify the existing branch/checkpoint against this base and its SPEC scope; stop on incompatible ancestry or unrelated feature changes without automatically resetting or rebasing. Apply the same rule with or without worktrees. Independent review must verify this origin and that the PR/integration target matches the configuration.
-
-- resolve the starting/target branch exclusively from `base_branch` in `repodoc.yaml`;
-- create `feature/<lowercase-spec-id>-<title-slug>` for each SPEC, for example `feature/spec-005-short-title`;
+- resolve `TARGET_BRANCH` exclusively from `base_branch` in `repodoc.yaml`, and `PARENT_BRANCH` from the effective workflow;
+- name branches `feature/batch-<BATCH_ID>` (the plan, and the parent in `batch-parent`), `feature/<lowercase-spec-id>-<title-slug>` per SPEC (for example `feature/spec-005-short-title`), and `review/batch-<BATCH_ID>`;
 - follow `use_worktree` from the shared configuration: isolated worktree when true, dedicated branch in the current checkout when false, always preserving unrelated work;
-- in `pull-request` mode, push the branch and open a PR against the target branch, but do not merge it;
-- in `direct-merge` mode, proceed only when the current request explicitly authorizes direct merge; selection-wide authorization applies to the whole train. Prefer a merge commit unless repository conventions say otherwise, then push and verify the remote target;
-- before pushing a target branch, inspect its deployment triggers and obtain any separately required authorization;
-- after independent review and post-integration verification, create an annotated completion tag using repository convention or `spec/<lowercase-spec-id>/completed`; never overwrite an existing tag, and verify both merge and tag remotely;
-- once every SPEC in the batch is integrated and tagged, create and push an annotated batch tag `batch/<BATCH_ID>/completed` on the last integrated SPEC's merge commit, never overwriting an existing tag, and record it in each SPEC's `implementation.integration.batch_tag`, in the plan, and, if the batch corresponds to a delivery group, under that group's heading in `specs-index`;
+- in `pull-request` mode, push and open a PR against `TARGET_BRANCH` from the branch the workflow integrates (each SPEC feature in `per-spec`, the batch parent in `batch-parent`), but do not merge it;
+- in `direct-merge` mode, proceed only when the current request or `custom_instructions` explicitly authorizes direct merge; selection-wide authorization applies to the whole batch. Prefer a merge commit unless repository conventions say otherwise, then push and verify the remote target;
+- before pushing to `TARGET_BRANCH`, inspect its deployment triggers and obtain any separately required authorization;
+- after verified integration into `TARGET_BRANCH`, create the annotated completion tags (repository convention or `spec/<lowercase-spec-id>/completed`) and the batch tag `batch/<BATCH_ID>/completed` on the commits the workflow designates; never overwrite an existing tag, verify merges and tags remotely, and record the batch tag in each SPEC's `implementation.integration.batch_tag`, in the plan, and, if the batch corresponds to a delivery group, under that group's heading in `specs-index`;
 - delete local or remote branches only when repository conventions or the user explicitly require cleanup, and only after verifying successful integration.
 
 The persistent RepoDoc PR is not the implementation PR and must never be used as a code branch.
@@ -170,8 +171,9 @@ For this backend, the installer can copy dedicated agents that run parts of this
 - **Synthesize specs** (`repodoc-synthesize-specs`): once a situation closes, records future work directly as minimal `SPEC-xxx-<title>.yaml` files with `status: proposed`.
 - **Expand spec** (`repodoc-spec-expand` skill): enriches one existing draft or proposed SPEC in place, on the user's specific request.
 - **Expand all specs** (`repodoc-expand-specs`): walks draft and proposed `SPEC-xxx-<title>.yaml` files and enriches each in place. The Claude Code template delegates each expansion to `repodoc-expand-spec-worker`; the Codex and Copilot templates currently apply the same procedure inline, one file at a time.
-- **Implement specs** (`repodoc-implement-specs`): orchestrates a sequential implementation train and launches a fresh `repodoc-implement-spec-worker` for each ready SPEC. It never writes implementation code itself.
+- **Implement specs** (`repodoc-implement-specs`): orchestrates one batch in the effective workflow, with a fresh scout, a fresh `repodoc-implement-spec-worker` per approved SPEC, and a fresh reviewer at each review boundary. It never writes implementation code itself.
+- **Scout spec worker** (`repodoc-scout-spec-worker`): validates and plans one batch once, writing `repodoc/plans/<BATCH_ID>.md` on `feature/batch-<BATCH_ID>` before any code changes.
 - **Implement spec worker** (`repodoc-implement-spec-worker`): verifies existing work and implements only missing scope for one assigned SPEC on its dedicated branch. It never integrates, tags, or updates RepoDoc state.
-- **Review spec worker** (`repodoc-review-spec-worker`): independently reviews one exact implementation commit read-only and returns structured blocking findings, observations, and evidence. A fresh reviewer is required after every changed commit.
+- **Review spec worker** (`repodoc-review-spec-worker`): independently reviews a batch's exact implementation commits read-only and returns structured per-SPEC blocking findings, observations, and evidence. A fresh reviewer is required after every changed commit.
 
 Memory-changing agents and the expansion skill follow the CLI or chat mode defined above; `repodoc-doctor` always remains read-only. Implementation agents follow the separate dedicated code-branch flow.

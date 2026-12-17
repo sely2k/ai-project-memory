@@ -14,3 +14,5 @@ Prima di iniziare qualsiasi lavoro su questo repository, leggi `repodoc/memory-p
 Applica la modalità di scrittura CLI o chat definita nella sezione GitHub del protocollo.
 
 Rileggilo se il file risulta cambiato rispetto all'ultima sessione: descrive lo stato corrente del protocollo, non va assunto da memoria.
+
+Prima delle operazioni Git leggi `custom_instructions` e i commenti dei parametri in `repodoc.yaml`. Applica quelle istruzioni di progetto al posto delle regole predefinite di branch/PR in conflitto in questo wrapper o nel protocollo; passa la policy effettiva ai coding agent delegati. Mantieni i vincoli dei ruoli in sola lettura.

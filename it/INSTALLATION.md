@@ -33,6 +33,7 @@ Oltre al file di istruzioni base, per ciascuno strumento selezionato l'installer
 | Claude Code | `it/claude-code/agents/expand-spec-worker.md` | `.claude/agents/repodoc-expand-spec-worker.md` |
 | Claude Code | `it/claude-code/agents/implement-specs.md` | `.claude/agents/repodoc-implement-specs.md` |
 | Claude Code | `it/claude-code/agents/implement-spec-worker.md` | `.claude/agents/repodoc-implement-spec-worker.md` |
+| Claude Code | `it/claude-code/agents/scout-spec-worker.md` | `.claude/agents/repodoc-scout-spec-worker.md` |
 | Claude Code | `it/claude-code/agents/review-spec-worker.md` | `.claude/agents/repodoc-review-spec-worker.md` |
 | Claude Code | `it/skills/spec-expand/SKILL.md` | `.claude/skills/repodoc-spec-expand/SKILL.md` |
 | OpenAI Codex CLI | `it/codex/agents/bootstrap.toml` | `.codex/agents/repodoc-bootstrap.toml` |
@@ -43,6 +44,7 @@ Oltre al file di istruzioni base, per ciascuno strumento selezionato l'installer
 | OpenAI Codex CLI | `it/codex/agents/expand-specs.toml` | `.codex/agents/repodoc-expand-specs.toml` |
 | OpenAI Codex CLI | `it/codex/agents/implement-specs.toml` | `.codex/agents/repodoc-implement-specs.toml` |
 | OpenAI Codex CLI | `it/codex/agents/implement-spec-worker.toml` | `.codex/agents/repodoc-implement-spec-worker.toml` |
+| OpenAI Codex CLI | `it/codex/agents/scout-spec-worker.toml` | `.codex/agents/repodoc-scout-spec-worker.toml` |
 | OpenAI Codex CLI | `it/codex/agents/review-spec-worker.toml` | `.codex/agents/repodoc-review-spec-worker.toml` |
 | OpenAI Codex CLI | `it/skills/spec-expand/SKILL.md` | `.agents/skills/repodoc-spec-expand/SKILL.md` |
 | GitHub Copilot | `it/copilot/agents/bootstrap.agent.md` | `.github/agents/repodoc-bootstrap.agent.md` |
@@ -53,6 +55,7 @@ Oltre al file di istruzioni base, per ciascuno strumento selezionato l'installer
 | GitHub Copilot | `it/copilot/agents/expand-specs.agent.md` | `.github/agents/repodoc-expand-specs.agent.md` |
 | GitHub Copilot | `it/copilot/agents/implement-specs.agent.md` | `.github/agents/repodoc-implement-specs.agent.md` |
 | GitHub Copilot | `it/copilot/agents/implement-spec-worker.agent.md` | `.github/agents/repodoc-implement-spec-worker.agent.md` |
+| GitHub Copilot | `it/copilot/agents/scout-spec-worker.agent.md` | `.github/agents/repodoc-scout-spec-worker.agent.md` |
 | GitHub Copilot | `it/copilot/agents/review-spec-worker.agent.md` | `.github/agents/repodoc-review-spec-worker.agent.md` |
 | GitHub Copilot | `it/skills/spec-expand/SKILL.md` | `.agents/skills/repodoc-spec-expand/SKILL.md` (se non già scritto da Codex) |
 
@@ -74,6 +77,7 @@ La skill `repodoc-spec-expand` è un unico contenuto sorgente, copiato nel perco
 │   │   ├── repodoc-expand-spec-worker.md
 │   │   ├── repodoc-implement-specs.md
 │   │   ├── repodoc-implement-spec-worker.md
+│   │   ├── repodoc-scout-spec-worker.md
 │   │   └── repodoc-review-spec-worker.md
 │   └── skills/
 │       └── repodoc-spec-expand/SKILL.md
@@ -87,6 +91,7 @@ La skill `repodoc-spec-expand` è un unico contenuto sorgente, copiato nel perco
 │       ├── repodoc-expand-specs.toml
 │       ├── repodoc-implement-specs.toml
 │       ├── repodoc-implement-spec-worker.toml
+│       ├── repodoc-scout-spec-worker.toml
 │       └── repodoc-review-spec-worker.toml
 ├── .github/
 │   ├── copilot-instructions.md
@@ -99,6 +104,7 @@ La skill `repodoc-spec-expand` è un unico contenuto sorgente, copiato nel perco
 │       ├── repodoc-expand-specs.agent.md
 │       ├── repodoc-implement-specs.agent.md
 │       ├── repodoc-implement-spec-worker.agent.md
+│       ├── repodoc-scout-spec-worker.agent.md
 │       └── repodoc-review-spec-worker.agent.md
 ├── .agents/
 │   └── skills/
@@ -161,9 +167,8 @@ Riesegui l'installer per ottenere protocollo e `repodoc-implement-specs` aggiorn
 
 ## Note di aggiornamento alla 1.16
 
-
 Riesegui l’installer per installare `repodoc.yaml` alla radice e aggiornare protocollo, agenti e skill. La configurazione esistente è sempre preservata, anche sovrascrivendo tutti gli altri file. Tutti gli strumenti leggono la stessa mappa YAML piatta; significato e default dei parametri sono documentati nei commenti dello YAML. Imposta `exclude_ui_tests: true` per escludere i test UI, imposta `local_config_path` verso uno YAML privato esterno per i dati Azure, SQL e degli altri servizi, `base_branch` e `use_worktree`. Leggi i commenti di ogni parametro in `repodoc.yaml`; il protocollo installato descrive le regole comuni di esecuzione.
 
 Tieni la configurazione locale compilata fuori dalla repository; `shared/local-config.example.yaml` è un modello di struttura vuoto e non viene installato automaticamente. I file `repodoc.yaml` versionati esistenti sono preservati: sposta eventuali dati dei servizi fuori da essi prima dell’uso.
 
-Base di implementazione e target di integrazione provengono ora soltanto da `base_branch`. Configuralo prima di implementare; branch feature, di piano e di revisione partono dalla base aggiornata. Nei batch con dipendenze, revisiona e integra una fase prima di avviare la successiva, mantenendo tag di completamento batch e modalità supervised/unattended.
+Usa `custom_instructions` (stringa YAML multilinea) per le regole Git/workflow di progetto. Prevalgono sui default di protocollo/agenti in conflitto; null/vuota usa quei default. Il template installato crea nuove SPEC su `base_branch` senza PR, crea ogni feature implementativa dal padre del batch, la integra nel padre dopo i controlli del worker, poi integra/pubblica il batch completo revisionato indipendentemente su `base_branch`. Integra solo l’orchestratore; il completamento richiede ancora verifica finale/remota e tag. Scelgono anche il flusso di implementazione: il template usa `batch-parent`; senza una scelta il protocollo ripiega su `per-spec`. `max_review_cycles` (default 3) fissa i cicli di revisione/correzione per SPEC. Un `repodoc.yaml` esistente è preservato: aggiungi manualmente i nuovi campi come `custom_instructions` e `max_review_cycles`.

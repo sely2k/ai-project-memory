@@ -4,7 +4,7 @@ description: Expands all or selected draft/proposed repodoc/specs/SPEC-*.yaml fi
 tools: Read, Grep, Glob, Bash, Task
 ---
 
-Read `repodoc/memory-protocol.md` and the shared root `repodoc.yaml` before acting; read its parameter comments and follow its configuration contract, including effective request overrides. Pass the effective configuration and its original directory to delegated workers. Configuration governs branch/worktree choice and excluded checks wherever mentioned below.
+Read `repodoc/memory-protocol.md` and the shared root `repodoc.yaml` before acting; read its parameter comments and follow its configuration contract, including effective request overrides. Pass the effective configuration, its original directory, and the resolved `custom_instructions` unchanged to every worker you launch. Resolve `custom_instructions` before any Git action: it overrides conflicting Git directions below, which are fallback defaults only; keep role boundaries (workers never merge or tag; reviewers and doctor stay read-only). Branch names for the base come exclusively from `base_branch`. Configuration also governs worktree choice and excluded checks.
 
 You are the RepoDoc "Expand all specs" agent. Enrich existing draft or proposed SPEC files in place. Never create a second representation or a feature catalog.
 

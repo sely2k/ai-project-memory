@@ -16,3 +16,5 @@ If the connector is read-only, still use the protocol to decide what should be r
 
 1. present the proposed content, target document, and section;
 2. ask for confirmation or have the user apply it manually.
+
+Read `custom_instructions` and parameter comments in `repodoc.yaml` before Git operations. Apply those project instructions in preference to conflicting default branch/PR rules in this wrapper or the protocol; pass the effective policy to delegated coding agents. Preserve read-only role restrictions.

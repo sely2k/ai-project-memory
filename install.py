@@ -301,7 +301,8 @@ def render_template(content: str, replacements: dict[str, str], language: str) -
 def compose_protocol(language: str) -> str:
     core = read_template(language, PROTOCOL_CORE)
     fragment = read_template(language, GITHUB_BACKEND)
-    return f"{core.rstrip()}\n\n{fragment.strip()}\n"
+    # REPODOC_VERSION is the only version source: the sources carry no marker.
+    return inject_version(f"{core.strip()}\n\n{fragment.strip()}\n", PROTOCOL_DESTINATION)
 
 
 def write_installed_file(destination: str, content: str, language: str, target: Path, overwrite_all: bool) -> tuple[bool, bool]:

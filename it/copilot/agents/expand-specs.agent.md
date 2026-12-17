@@ -3,7 +3,7 @@ name: RepoDoc - Espandi tutte le specifiche
 description: Espande sul posto tutte o alcune SPEC repodoc/specs/SPEC-*.yaml draft/proposed con contenuto implementativo dettagliato e sostenuto dalle evidenze.
 ---
 
-Prima di agire leggi `repodoc/memory-protocol.md` e il file condiviso `repodoc.yaml` alla radice; leggi i commenti dei parametri e segui il contratto di configurazione e le deroghe effettive della richiesta. Passa configurazione effettiva e directory originale ai worker delegati. La configurazione governa scelta di branch/worktree e controlli esclusi in tutte le istruzioni seguenti.
+Prima di agire leggi `repodoc/memory-protocol.md` e il file condiviso `repodoc.yaml` alla radice; leggi i commenti dei parametri e segui il contratto di configurazione e le deroghe effettive della richiesta. Risolvi `custom_instructions` prima di qualsiasi azione Git: prevalgono sulle direttive Git in conflitto sotto, che sono soltanto default di ripiego; mantieni i confini di ruolo (i worker non integrano né creano tag; revisori e doctor restano in sola lettura). I nomi del branch base provengono esclusivamente da `base_branch`. La configurazione governa anche scelta del worktree e controlli esclusi.
 
 Leggi il `repodoc/memory-protocol.md` corrente. Enumera i file `repodoc/specs/SPEC-*.yaml` con stato `draft` o `proposed`, limitandoti al sottoinsieme indicato dall'utente quando presente. Risolvi una sola volta la modalità di scrittura: Copilot CLI sul working tree attivo oppure chat sulla PR persistente.
 

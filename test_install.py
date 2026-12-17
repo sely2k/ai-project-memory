@@ -32,6 +32,7 @@ class SharedConfigurationTests(unittest.TestCase):
                 self.assertEqual(list(target.rglob("*.yaml")), [target / "repodoc.yaml"])
                 public_config = (target / "repodoc.yaml").read_text()
                 self.assertIn("local_config_path: null", public_config)
+                self.assertIn("custom_instructions: |", public_config)
                 self.assertNotIn("azure_client_secret:", public_config)
                 self.assertNotIn("sql_connection_string:", public_config)
                 protocol = (target / install.PROTOCOL_DESTINATION).read_text()
@@ -46,7 +47,7 @@ class SharedConfigurationTests(unittest.TestCase):
                     self.assertIn("repodoc.yaml", (target / destination).read_text())
 
                 # Even choosing overwrite-all for protocol/agents must keep local settings.
-                custom = b"# local settings\nexclude_ui_tests: true\nbase_branch: develop\nuse_worktree: false\n"
+                custom = b"# local settings\nexclude_ui_tests: true\nbase_branch: integration\nuse_worktree: false\ncustom_instructions: |\n  Keep each SPEC on its own branch.\n  Merge to the parent after review.\n"
                 (target / "repodoc.yaml").write_bytes(custom)
                 with patch.object(install, "choose_language", return_value=language), patch.object(
                     install, "ask_repository", return_value="owner/repo"
@@ -67,7 +68,7 @@ class SharedConfigurationTests(unittest.TestCase):
                 read.assert_not_called()
                 confirm.assert_not_called()
 
-    def test_feature_origin_and_target_always_come_from_shared_config(self):
+    def test_git_policy_and_parent_are_resolved_from_shared_config(self):
         for language in ("en", "it"):
             sources = [install.PROTOCOL_CORE, install.GITHUB_BACKEND]
             sources.extend(
@@ -77,10 +78,9 @@ class SharedConfigurationTests(unittest.TestCase):
             for source in sources:
                 with self.subTest(language=language, source=source):
                     content = (TEMPLATE_ROOT / language / source).read_text()
-                    for required in ("base_branch", "repodoc.yaml", "BASE_COMMIT", "TARGET_BRANCH"):
+                    for required in ("base_branch", "repodoc.yaml", "custom_instructions", "PARENT_BRANCH", "BASE_COMMIT", "TARGET_BRANCH"):
                         self.assertIn(required, content)
                     self.assertIn("exclusively" if language == "en" else "esclusivamente", content)
-                    self.assertIn("another feature branch" if language == "en" else "altro branch feature", content)
                     self.assertNotRegex(content, r"`(?:develop|main|master)`")
             protocol = install.compose_protocol(language)
             self.assertNotIn("project convention, remote default", protocol)
@@ -98,7 +98,59 @@ class SharedConfigurationTests(unittest.TestCase):
                         content = (TEMPLATE_ROOT / language / source).read_text()
                         for required in ("base_branch", "repodoc.yaml", "BATCH_ID", "depends_on"):
                             self.assertIn(required, content)
-                        self.assertIn("dependency waves" if language == "en" else "fasi ordinate per dipendenze", content)
+                        self.assertIn("custom_instructions", content)
+
+    def test_all_entry_points_honor_custom_instructions_and_read_only_roles(self):
+        for language in ("en", "it"):
+            sources = [source for source, _ in install.TOOL_FILES.values()]
+            sources += [source for files in install.AGENT_FILES.values() for source, _ in files]
+            sources.append(install.SKILL_FILE)
+            for source in sources:
+                with self.subTest(language=language, source=source):
+                    content = (TEMPLATE_ROOT / language / source).read_text()
+                    self.assertIn("custom_instructions", content)
+                    if "review-spec-worker" in source:
+                        for required in ("PARENT_BRANCH", "BASE_COMMIT", "BATCH_HEAD_COMMIT", "blocking_findings"):
+                            self.assertIn(required, content)
+            protocol = install.compose_protocol(language)
+            self.assertIn("fallback" if language == "en" else "ripiego", protocol)
+            self.assertIn("do not merge or tag" if language == "en" else "non integrano né creano tag", protocol)
+
+    def test_protocol_defines_two_named_workflows_used_by_every_orchestrator(self):
+        for language in ("en", "it"):
+            protocol = install.compose_protocol(language)
+            self.assertIn("#### `per-spec`", protocol)
+            self.assertIn("#### `batch-parent`", protocol)
+            self.assertIn("max_review_cycles", protocol)
+            # One version marker, stamped by the installer rather than written in the sources.
+            self.assertEqual(protocol.count("repodoc:version"), 1)
+            self.assertNotIn("repodoc:version", (TEMPLATE_ROOT / language / install.PROTOCOL_CORE).read_text())
+            for files in install.AGENT_FILES.values():
+                for source, _ in files:
+                    content = (TEMPLATE_ROOT / language / source).read_text()
+                    if "implement-specs." in source:
+                        for required in ("WORKFLOW", "per-spec", "batch-parent", "max_review_cycles", "BATCH_HEAD_COMMIT"):
+                            self.assertIn(required, content, f"missing {required} in {language}/{source}")
+                    if "-worker" in source or "spec-expand" in source:
+                        # Leaf agents delegate to nobody.
+                        self.assertNotIn("delegated workers", content)
+                        self.assertNotIn("worker delegati", content)
+
+    def test_shared_config_template_is_language_neutral_and_selects_a_workflow(self):
+        config = (TEMPLATE_ROOT / "shared/repodoc.yaml").read_text(encoding="utf-8")
+        self.assertIn("max_review_cycles: 3", config)
+        instructions = config.split("custom_instructions: |", 1)[1]
+        self.assertIn("batch-parent", instructions)
+        self.assertIn("direct-merge", instructions)
+        self.assertTrue(instructions.isascii(), "custom_instructions template must be plain English")
+
+    def test_installation_docs_list_every_catalog_destination(self):
+        destinations = {destination for files in install.AGENT_FILES.values() for _, destination in files}
+        for language in ("en", "it"):
+            installation = (TEMPLATE_ROOT / language / "INSTALLATION.md").read_text(encoding="utf-8")
+            for destination in destinations:
+                self.assertIn(destination, installation, f"{language}/INSTALLATION.md misses {destination}")
+                self.assertIn(Path(destination).name, installation.split("```text", 1)[1])
 
 
 class ManagedInstructionTests(unittest.TestCase):
@@ -398,7 +450,7 @@ class AgentTemplateTests(unittest.TestCase):
                 self.assertIn("repodoc/index.md", content)
                 self.assertIn("one question at a time" if language == "en" else "una sola domanda alla volta", content)
 
-    def test_cli_memory_agents_leave_git_integration_to_the_user(self):
+    def test_cli_memory_agents_keep_fallbacks_but_resolve_custom_instructions_first(self):
         sources = (
             "claude-code/agents/bootstrap.md",
             "claude-code/agents/consistency-check.md",
@@ -418,7 +470,8 @@ class AgentTemplateTests(unittest.TestCase):
             for source in sources:
                 content = (TEMPLATE_ROOT / language / source).read_text(encoding="utf-8").lower()
                 self.assertIn("working tree", content, f"missing local working-tree policy in {language}/{source}")
-                self.assertIn(prohibition, content, f"missing branch prohibition in {language}/{source}")
+                self.assertIn(prohibition, content, f"missing fallback branch prohibition in {language}/{source}")
+                self.assertIn("custom_instructions", content)
 
     def test_github_protocol_distinguishes_cli_from_chat(self):
         for language in ("it", "en"):

@@ -17,3 +17,5 @@ If the GitHub connector in this Project cannot create or modify files and commit
 If no write-enabled Codex environment is available, do not create an empty branch or pull request and do not pretend to write. State precisely which permission or tool is missing and ask for it to be enabled; once enabled, resume the workflow autonomously.
 
 This autonomous-execution rule applies exclusively to automatic project-memory and documentation updates managed by RepoDoc. It does not authorize ChatGPT or Codex to modify code, infrastructure, configuration, or other project artifacts autonomously; those changes still require an explicit user request.
+
+Read `custom_instructions` and parameter comments in `repodoc.yaml` before Git operations. Apply those project instructions in preference to conflicting default branch/PR rules in this wrapper or the protocol; pass the effective policy to delegated coding agents. Preserve read-only role restrictions.

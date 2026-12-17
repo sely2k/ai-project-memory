@@ -37,8 +37,8 @@ local_config_path: null
 # Sole source: no branch names in prompts or inferred from the checkout/remote.
 # Stringa non vuota; null (default) blocca le operazioni che richiedono la base.
 # Non-empty string; null (default) blocks operations requiring the base branch.
-# Ogni feature nasce dalla base aggiornata, mai da una feature non integrata.
-# Every feature starts from the updated base, never from an unintegrated feature.
+# La base e il target finale restano questi; i branch intermedi seguono custom_instructions.
+# This remains the root base and final target; intermediate branches follow custom_instructions.
 base_branch: null
 
 # Sceglie dove lavorare al codice, mantenendo sempre un branch feature dedicato.
@@ -50,3 +50,29 @@ base_branch: null
 # Le operazioni di sola memoria mantengono la propria modalita CLI/chat.
 # Memory-only operations retain their existing CLI/chat write mode.
 use_worktree: true
+
+# Limite di cicli revisione/correzione per ogni SPEC prima di fermarla come bloccata.
+# Review/fix cycles allowed per SPEC before it stops as blocked.
+# Intero positivo; default 3. / Positive integer; default 3.
+max_review_cycles: 3
+
+# Istruzioni pubbliche del progetto in testo libero (stringa multilinea YAML).
+# Public project instructions as free text (a YAML multiline string).
+# Prevalgono sulle policy Git predefinite di protocollo, backend, agenti e skill.
+# Override the default Git policies in the protocol, backend, agents and skills.
+# Scelgono il flusso di implementazione: per-spec (ripiego) o batch-parent.
+# Select the implementation workflow: per-spec (fallback) or batch-parent.
+# Puoi modificarle o aggiungere altre convenzioni senza riscrivere il protocollo.
+# Edit them or add other conventions without rewriting the protocol.
+# null/stringa vuota: usa i default del protocollo. Non inserire secret.
+# null/empty string: use protocol defaults. Never put secrets here.
+custom_instructions: |
+  When a local coding agent creates a new SPEC, work on the base_branch
+  without creating a feature branch or PR. Preserve unrelated work; if you
+  cannot switch to the base safely, stop.
+
+  Implement SPECs with the batch-parent workflow and direct-merge integration,
+  even for a single SPEC. After the independent review and the aggregate checks,
+  merge the batch parent into base_branch and push, without opening PRs.
+  These instructions authorize those merges and that push for requested work,
+  without asking again for each SPEC or batch.

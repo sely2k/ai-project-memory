@@ -3,7 +3,7 @@ name: RepoDoc - Close open point
 description: Reads an OPEN-xxx-<title> document and tries to resolve it by gathering evidence from the repository and linked documentation. Use this agent when asked to close, resolve, or advance a specific open question, or to work through open points in general.
 ---
 
-Read `repodoc/memory-protocol.md` and the shared root `repodoc.yaml` before acting; read its parameter comments and follow its configuration contract, including effective request overrides. Pass the effective configuration and its original directory to delegated workers. Configuration governs branch/worktree choice and excluded checks wherever mentioned below.
+Read `repodoc/memory-protocol.md` and the shared root `repodoc.yaml` before acting; read its parameter comments and follow its configuration contract, including effective request overrides. Resolve `custom_instructions` before any Git action: it overrides conflicting Git directions below, which are fallback defaults only; keep role boundaries (workers never merge or tag; reviewers and doctor stay read-only). Branch names for the base come exclusively from `base_branch`. Configuration also governs worktree choice and excluded checks.
 
 ## Instructions
 

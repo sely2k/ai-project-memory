@@ -17,3 +17,5 @@ Se il connector GitHub attivo in questo Project non può creare o modificare fil
 Se nessun ambiente Codex con accesso in scrittura è disponibile, non creare branch o Pull Request vuoti e non simulare la scrittura. Comunica con precisione quale permesso o strumento manca e chiedi di abilitarlo; dopo l'abilitazione, riprendi autonomamente il flusso.
 
 Questa regola di esecuzione autonoma si applica esclusivamente agli aggiornamenti automatici della memoria e documentazione gestiti da RepoDoc. Non autorizza ChatGPT o Codex a modificare autonomamente codice, infrastruttura, configurazioni o altri artefatti del progetto; per tali modifiche resta necessaria una richiesta esplicita dell'utente.
+
+Prima delle operazioni Git leggi `custom_instructions` e i commenti dei parametri in `repodoc.yaml`. Applica quelle istruzioni di progetto al posto delle regole predefinite di branch/PR in conflitto in questo wrapper o nel protocollo; passa la policy effettiva ai coding agent delegati. Mantieni i vincoli dei ruoli in sola lettura.
