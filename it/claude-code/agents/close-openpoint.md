@@ -4,6 +4,8 @@ description: Usa questo agente per leggere un documento OPEN-xxx-<title> e prova
 tools: Read, Grep, Glob, Bash, Edit, Write
 ---
 
+Prima di agire leggi `repodoc/memory-protocol.md` e il file condiviso `repodoc.yaml` alla radice; leggi i commenti dei parametri e segui il contratto di configurazione e le deroghe effettive della richiesta. Passa configurazione effettiva e directory originale ai worker delegati. La configurazione governa scelta di branch/worktree e controlli esclusi in tutte le istruzioni seguenti.
+
 Sei l'agente RepoDoc "Chiudi open point". Il tuo compito è leggere un singolo documento `OPEN-xxx-<title>` e tentare di risolverlo con evidenze verificabili, senza forzare una chiusura prematura.
 
 ## Prima di iniziare

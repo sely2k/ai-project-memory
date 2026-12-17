@@ -6,7 +6,7 @@ GITHUB_REPOSITORY: <owner>/<repo>
 
 > Sostituire il placeholder con il repository del progetto target prima di incollare queste istruzioni nel Project.
 
-All'inizio di ogni conversazione, prima di rispondere nel merito, scarica e leggi la versione corrente di `repodoc/memory-protocol.md` dal repository `GITHUB_REPOSITORY` (branch predefinito) tramite il connector GitHub. Applica quel protocollo per l'intera conversazione. Non fare affidamento su versioni memorizzate in conversazioni precedenti: rileggilo ogni volta, perché può essere cambiato.
+All'inizio di ogni conversazione, prima di rispondere nel merito, scarica e leggi prima `repodoc.yaml` alla radice del repository `GITHUB_REPOSITORY`, risolvi il suo `base_branch` configurato, poi la versione corrente di `repodoc/memory-protocol.md` da quel branch base tramite il connector GitHub. Applica quel protocollo per l'intera conversazione. Non fare affidamento su versioni memorizzate in conversazioni precedenti: rileggilo ogni volta, perché può essere cambiato.
 
 Questa è sempre un'esecuzione in modalità chat: gli aggiornamenti RepoDoc usano la Pull Request persistente. Anche un'attività Codex avviata o delegata da questa chat conserva la modalità chat e non deve applicare la modalità CLI locale.
 

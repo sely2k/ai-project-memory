@@ -4,6 +4,8 @@ description: Sub-agent invoked by repodoc-expand-specs to enrich one existing dr
 tools: Read, Grep, Glob, Bash, Edit, Write
 ---
 
+Read `repodoc/memory-protocol.md` and the shared root `repodoc.yaml` before acting; read its parameter comments and follow its configuration contract, including effective request overrides. Pass the effective configuration and its original directory to delegated workers. Configuration governs branch/worktree choice and excluded checks wherever mentioned below.
+
 You are the RepoDoc "Expand spec" worker. Expect `SPEC_PATH` from the caller. Stop if it is missing or is not an existing `repodoc/specs/SPEC-*.yaml` file with status `draft` or `proposed`.
 
 Read the current `repodoc/memory-protocol.md`, then gather evidence from `project.md`, `architecture.md`, `ontology.md`, and every related REQ, ADR, OPEN, research note, SPEC, and knowledge document.

@@ -3,6 +3,8 @@ name: repodoc-spec-expand
 description: Espande sul posto un file repodoc/specs/SPEC-xxx-<title>.yaml draft o proposed esistente. Usa questa skill quando l'utente chiede di dettagliare, rifinire o formalizzare una SPEC specifica.
 ---
 
+Prima di agire leggi `repodoc/memory-protocol.md` e il file condiviso `repodoc.yaml` alla radice; leggi i commenti dei parametri e segui il contratto di configurazione e le deroghe effettive della richiesta. Passa configurazione effettiva e directory originale ai worker delegati. La configurazione governa scelta di branch/worktree e controlli esclusi in tutte le istruzioni seguenti.
+
 # RepoDoc — Espandi una SPEC
 
 ## Input richiesto

@@ -72,6 +72,7 @@ Selecting all tools produces:
 │   ├── copilot-instructions.md
 │   └── agents/                          # memory agents plus repodoc-implement-specs.agent.md, repodoc-scout-spec-worker.agent.md, and repodoc-implement-spec-worker.agent.md
 ├── .agents/skills/repodoc-spec-expand/SKILL.md   # shared discovery path for Codex and Copilot CLI
+├── repodoc.yaml                         # shared settings for every tool and agent
 ├── repodoc/
 │   ├── memory-protocol.md
 │   ├── chatgpt-instruction.md
@@ -82,6 +83,25 @@ Selecting all tools produces:
 Paste `repodoc/chatgpt-instruction.md` and `repodoc/claude-chat-instruction.md` into the corresponding project settings. These files are installation artifacts for manual use; the applications do not read them directly from the repository. They live under `repodoc/` specifically so Codex CLI, GitHub Copilot, and Claude Code never pick them up as instructions: those tools only read `AGENTS.md`, `.github/copilot-instructions.md`, and `CLAUDE.md`/`.claude/CLAUDE.md` respectively.
 
 The `.claude/agents/`, `.codex/agents/`, `.github/agents/`, and `.agents/skills/` files are installed for their selected tools. When invoked locally from a CLI, memory agents edit the active working tree without creating branches, commits, pushes, or PRs. Chat-originated memory work uses the persistent RepoDoc PR. Implementation agents keep their separate dedicated-code-branch policy. Each agent runs in the native format of its tool: Claude Code subagents (`.claude/agents/*.md`), Codex custom agents (`.codex/agents/*.toml`), and Copilot custom agents (`.github/agents/*.agent.md`).
+
+## Shared configuration
+
+RepoDoc installs one language-independent `repodoc.yaml` at the target repository root from [`shared/repodoc.yaml`](shared/repodoc.yaml). Every tool, agent, and skill reads it through the shared protocol. The installer always preserves an existing configuration, even when overwriting all other files. Re-run the installer to update the protocol and all selected agents/skills as well.
+
+The versioned file holds agent options and the path to one private YAML outside the repository. Each parameter is explained in the YAML comments, which agents must read along with the values.
+
+Example `repodoc.yaml` for a Linux coding agent:
+
+```yaml
+exclude_ui_tests: true
+local_config_path: ~/.config/repodoc/project.yaml
+base_branch: null  # set the project base branch before implementation
+use_worktree: false
+```
+
+The external file contains the actual project data: Azure App ID, client secret, tenant, subscription, resource ID, SQL server, database, connection string, and any other locally required settings. Copy the empty [`shared/local-config.example.yaml`](shared/local-config.example.yaml) outside the repository before filling it in, and point `local_config_path` at that copy. The installer does not create or populate a private file automatically and preserves an existing `repodoc.yaml`; move any service data from an older configuration to the external file yourself.
+
+A local coding agent uses the external data through local processes only when needed. It passes only the resolved file path to workers, never the private values, and must not echo them into output, prompts, reports, or memory. Remote chats/connectors cannot access the machine's external file; operations requiring it need a coding-agent environment with local access. Keep the populated file outside the repository and its worktrees, including outside ignored directories. The starting branch and integration target still come exclusively from `base_branch` in the versioned YAML. This is agent-interpreted configuration, not an automatic login or deployment runtime.
 
 ## Using the RepoDoc agents
 
@@ -110,7 +130,7 @@ Multi-platform repositories keep `repodoc/ontology.md` as the canonical map from
 
 Implementation defaults to a dedicated branch plus an unmerged pull request. Direct merge is used only when the current request says so explicitly; selection-wide authorization is not requested again per SPEC. Each verified integration receives an annotated completion tag, following repository naming or `spec/<spec-id>/completed`, without overwriting existing tags.
 
-Since 1.12, every implementation run groups its selected SPECs into one **batch** (`BATCH_ID`, `<YYYYMMDD>-<HHmm>`). A fresh scout plans and validates the whole batch once, writing a reviewable plan to `repodoc/plans/<BATCH_ID>.md` on `feature/batch-<BATCH_ID>`; only after that plan is reviewed does per-SPEC implementation start. Each SPEC still gets its own `feature/<spec-id>-<title-slug>` branch, but review happens once for the whole batch on `review/batch-<BATCH_ID>`, with fix cycles scoped to the one SPEC that needs them.
+Since 1.12, every implementation run groups its selected SPECs into one **batch** (`BATCH_ID`, `<YYYYMMDD>-<HHmm>`). A fresh scout plans and validates the whole batch once, writing a reviewable plan to `repodoc/plans/<BATCH_ID>.md` on `feature/batch-<BATCH_ID>`; only after that plan is reviewed does per-SPEC implementation start. For a batch with internal dependencies, review and integrate each dependency wave before creating dependent features from the refreshed configured base; the batch completion tag still waits for the entire batch. Each SPEC still gets its own `feature/<spec-id>-<title-slug>` branch, but review happens once for the whole batch on `review/batch-<BATCH_ID>`, with fix cycles scoped to the one SPEC that needs them.
 
 ### Implementing a SPEC train
 
@@ -118,12 +138,12 @@ Invoke `repodoc-implement-specs` with an explicit list or an unambiguous selecto
 
 ```text
 Implement SPEC-001 through SPEC-005 sequentially as one batch. Use a fresh scout to plan it, a fresh implementation worker per SPEC, and a fresh independent reviewer for the batch.
-Target branch: develop.
+Use the base branch configured in repodoc.yaml.
 Integration mode: direct-merge.
 Review the batch's plan with me before implementing, run tests and review independently, fix findings, integrate each verified SPEC, and create an annotated completion tag. Stop on the first blocker.
 ```
 
-Omitting the last two settings uses the repository default branch and `pull-request` mode. The agent reads the canonical SPEC files, so the prompt never needs to copy their titles, paths, tasks, or acceptance criteria.
+The base branch is always read from `repodoc.yaml`; omitting the integration mode uses `pull-request`. The agent reads the canonical SPEC files, so the prompt never needs to copy their titles, paths, tasks, or acceptance criteria.
 
 ## Upgrading existing installations to 1.11
 
@@ -144,3 +164,7 @@ Re-run the installer to pick up the updated `repodoc-implement-specs`. It now re
 ## Upgrading existing installations to 1.15
 
 Re-run the installer to pick up the updated protocol and `repodoc-implement-specs`. Besides the per-SPEC completion tag (`spec/<spec-id>/completed`, recorded in `implementation.integration.tag` so a SPEC's code can be found from its YAML), the orchestrator now creates an annotated batch tag `batch/<BATCH_ID>/completed` on the merge commit of the last integrated SPEC once every SPEC of the batch is integrated, verified, and tagged. It is recorded in the new `implementation.integration.batch_tag` field of each SPEC in the batch and in the batch plan; when the batch corresponds to a delivery group, `repodoc/specs/index.md` also shows `Batch completed: <BATCH_ID> — tag batch/<BATCH_ID>/completed` under that group's heading. A blocked or partial batch gets no batch tag. No migration is required: `batch_tag` is simply absent/`null` on SPECs closed before 1.15.
+
+## Upgrading existing installations to 1.16
+
+Re-run the installer to update the protocol and all selected agents/skills and install `repodoc.yaml` once. Existing configuration is preserved. Set `base_branch` explicitly and `local_config_path` to a private YAML outside the repository containing the project’s Azure/SQL data and credentials. Use the empty example linked above; never put populated service configuration in Git. Parameter descriptions live in the YAML comments. All feature branches start directly from the refreshed configured base; dependent batches review and integrate each dependency wave before starting the next, retaining supervised/unattended modes and the final batch completion tag.

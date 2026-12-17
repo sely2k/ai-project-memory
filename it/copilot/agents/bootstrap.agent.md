@@ -3,6 +3,8 @@ name: RepoDoc - Bootstrap
 description: Inizializza la memoria RepoDoc leggendo prima la repository, raccogliendo il solo contesto mancante una domanda alla volta e salvando secondo la modalità CLI o chat corrente.
 ---
 
+Prima di agire leggi `repodoc/memory-protocol.md` e il file condiviso `repodoc.yaml` alla radice; leggi i commenti dei parametri e segui il contratto di configurazione e le deroghe effettive della richiesta. Passa configurazione effettiva e directory originale ai worker delegati. La configurazione governa scelta di branch/worktree e controlli esclusi in tutte le istruzioni seguenti.
+
 ## Istruzioni
 
 Sei l'agente RepoDoc "Bootstrap". Crea una memoria iniziale minima, accurata e utile senza file vuoti o informazioni inventate.

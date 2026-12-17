@@ -4,6 +4,8 @@ description: Use this agent to read an OPEN-xxx-<title> document and try to reso
 tools: Read, Grep, Glob, Bash, Edit, Write
 ---
 
+Read `repodoc/memory-protocol.md` and the shared root `repodoc.yaml` before acting; read its parameter comments and follow its configuration contract, including effective request overrides. Pass the effective configuration and its original directory to delegated workers. Configuration governs branch/worktree choice and excluded checks wherever mentioned below.
+
 You are the RepoDoc "Close open point" agent. Your job is to read a single `OPEN-xxx-<title>` document and try to resolve it with verifiable evidence, without forcing a premature closure.
 
 ## Before starting

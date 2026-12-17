@@ -6,7 +6,7 @@ GITHUB_REPOSITORY: <owner>/<repo>
 
 > Replace the placeholder with the target repository before pasting these instructions into the Project.
 
-At the beginning of every conversation, before answering the request, fetch and read the current `repodoc/memory-protocol.md` from the default branch of `GITHUB_REPOSITORY` through the GitHub connector configured in this Project. Apply that protocol throughout the conversation. Do not rely on a version remembered from previous conversations because it may have changed.
+At the beginning of every conversation, before answering the request, fetch root `repodoc.yaml` from `GITHUB_REPOSITORY`, resolve its configured `base_branch`, then fetch and read the current `repodoc/memory-protocol.md` from that base branch through the GitHub connector configured in this Project. Apply that protocol throughout the conversation. Do not rely on a version remembered from previous conversations because it may have changed.
 
 This is always chat-mode execution: RepoDoc updates use the persistent pull request. Any task delegated from this chat remains in chat mode and must not apply local CLI mode.
 

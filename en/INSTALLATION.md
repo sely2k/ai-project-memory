@@ -8,6 +8,7 @@ GitHub is the supported memory backend. `install.py` composes `en/repodoc/memory
 
 | Tool | Source file | Target path | Installation |
 |---|---|---|---|
+| Shared configuration | `shared/repodoc.yaml` (language-independent) | `repodoc.yaml` | Installed once for all tools; existing configuration is always preserved. |
 | Shared protocol | `en/repodoc/memory-protocol-core.md` + `en/repodoc/backends/github.md` | `repodoc/memory-protocol.md` | The installer composes both files and substitutes the GitHub repository. Every CLI wrapper references the resulting file. |
 | Claude Code | `en/claude-code/CLAUDE.md` | `.claude/CLAUDE.md` | Create `.claude/` if needed. |
 | OpenAI Codex CLI | `en/codex/AGENTS.md` | `AGENTS.md` | Copy to the repository root. |
@@ -100,6 +101,7 @@ The `repodoc-spec-expand` skill is authored once and copied to whichever native 
 ├── .agents/
 │   └── skills/
 │       └── repodoc-spec-expand/SKILL.md
+├── repodoc.yaml                       # shared runtime configuration
 ├── repodoc/
 │   ├── memory-protocol.md
 │   ├── chatgpt-instruction.md
@@ -134,3 +136,12 @@ Re-run the installer to pick up the updated `repodoc-implement-specs`. It now re
 ## Upgrade notes for 1.15
 
 Re-run the installer to pick up the updated protocol and `repodoc-implement-specs`. After every SPEC of a batch is integrated, verified, and tagged, an annotated batch tag `batch/<BATCH_ID>/completed` is created on the last integrated SPEC's merge commit and recorded in `implementation.integration.batch_tag` of each SPEC, in the plan, and — when the batch matches a delivery group — under that group in `repodoc/specs/index.md`. Blocked or partial batches get no batch tag. No migration required.
+
+## Upgrade notes for 1.16
+
+
+Re-run the installer to install root `repodoc.yaml` and update the protocol, agents, and skill. Existing configuration is always preserved, even with overwrite-all. All tools read the same flat YAML mapping; parameter meanings and defaults are documented directly in the YAML comments. Set `exclude_ui_tests: true` for execution without UI tests, set `local_config_path` to an external private YAML for Azure, SQL, and other service data, set `base_branch`, and choose `use_worktree`. Read each parameter’s comments in `repodoc.yaml`; the installed protocol describes the common execution rules.
+
+Keep the populated local configuration outside the repository; `shared/local-config.example.yaml` is an empty structure example and is not installed automatically. Existing versioned `repodoc.yaml` files are preserved: migrate any service data out of them before use.
+
+Implementation base and integration target now come only from `base_branch`. Set it before implementation; feature, plan, and review branches start from that updated base. Dependent batches review and integrate one dependency wave before starting the next, preserving the batch completion tag and supervised/unattended modes.

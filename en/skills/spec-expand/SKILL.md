@@ -3,6 +3,8 @@ name: repodoc-spec-expand
 description: Expands one existing draft or proposed repodoc/specs/SPEC-xxx-<title>.yaml file in place. Use when the user asks to detail, refine, or formalize a specific SPEC.
 ---
 
+Read `repodoc/memory-protocol.md` and the shared root `repodoc.yaml` before acting; read its parameter comments and follow its configuration contract, including effective request overrides. Pass the effective configuration and its original directory to delegated workers. Configuration governs branch/worktree choice and excluded checks wherever mentioned below.
+
 # RepoDoc — Expand one SPEC
 
 ## Required input

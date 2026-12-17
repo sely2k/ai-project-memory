@@ -1,0 +1,52 @@
+# Configurazione condivisa RepoDoc / Shared RepoDoc configuration.
+# I commenti descrivono i parametri: leggili insieme ai valori, anche nei worker.
+# Comments are the parameter reference: read them with the values, also in workers.
+# Booleani / booleans: true oppure/or false. null = non configurato / not configured.
+# Contiene opzioni dell'agente e il riferimento alla configurazione locale privata.
+# Holds agent options and a reference to the private local configuration.
+# Qui aggiungi solo opzioni pubbliche commentate; i dati dei servizi vanno fuori.
+# Add only documented public options here; service data belongs outside the repo.
+
+# Esclude test di interfaccia grafica, browser e automazione UI (anche headless).
+# Skip graphical, browser and UI automation tests, including headless browsers.
+# true: segna SKIP, continua i test non UI; false (default): non escluderli.
+# true: report SKIP and continue non-UI checks; false (default): do not exclude them.
+# Criteri UI restano non verificati: per completare servono prove o deroga esplicita.
+# UI acceptance stays unverified: completion requires evidence or an explicit waiver.
+exclude_ui_tests: false
+
+# Percorso del file YAML locale con configurazioni e credenziali del progetto
+# (Azure, SQL e altri servizi). Il file deve stare FUORI dalla repository.
+# Path to the local YAML holding project settings and credentials (Azure, SQL,
+# and other services). This file must be OUTSIDE the repository.
+# Stringa non vuota o null (default). Esempio: ~/.config/repodoc/project.yaml
+# Non-empty string or null (default). Example: ~/.config/repodoc/project.yaml
+# null: nessun file locale; blocca solo le operazioni che richiedono quei dati.
+# null: no local file; block only operations requiring that data.
+# Il coding agent lo legge sul filesystem della macchina, anche senza UI.
+# The coding agent reads it from the machine's filesystem, including without UI.
+# Nei worker passa solo il percorso risolto, mai il contenuto o i secret.
+# Pass only the resolved path to workers, never the contents or secrets.
+# Modello vuoto nei sorgenti RepoDoc: shared/local-config.example.yaml
+# Empty example in RepoDoc sources: shared/local-config.example.yaml
+local_config_path: null
+
+# Branch base da cui creare ogni feature e verso cui integrare il risultato.
+# Base branch from which every feature starts and into which it is integrated.
+# Unica fonte: niente nomi nel prompt o default dedotti dal checkout/remoto.
+# Sole source: no branch names in prompts or inferred from the checkout/remote.
+# Stringa non vuota; null (default) blocca le operazioni che richiedono la base.
+# Non-empty string; null (default) blocks operations requiring the base branch.
+# Ogni feature nasce dalla base aggiornata, mai da una feature non integrata.
+# Every feature starts from the updated base, never from an unintegrated feature.
+base_branch: null
+
+# Sceglie dove lavorare al codice, mantenendo sempre un branch feature dedicato.
+# Choose where to implement code, always keeping a dedicated feature branch.
+# true (default): checkout separato con git worktree; false: checkout corrente.
+# true (default): separate git worktree checkout; false: current checkout.
+# Preserva lavoro estraneo; fermati se il cambio branch lo sovrascriverebbe.
+# Preserve unrelated work; stop if switching branches would overwrite it.
+# Le operazioni di sola memoria mantengono la propria modalita CLI/chat.
+# Memory-only operations retain their existing CLI/chat write mode.
+use_worktree: true

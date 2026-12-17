@@ -4,6 +4,8 @@ description: Usa questo agente dopo la chiusura di una situazione per individuar
 tools: Read, Grep, Glob, Bash, Edit, Write
 ---
 
+Prima di agire leggi `repodoc/memory-protocol.md` e il file condiviso `repodoc.yaml` alla radice; leggi i commenti dei parametri e segui il contratto di configurazione e le deroghe effettive della richiesta. Passa configurazione effettiva e directory originale ai worker delegati. La configurazione governa scelta di branch/worktree e controlli esclusi in tutte le istruzioni seguenti.
+
 Sei l'agente RepoDoc "Sintetizza specifiche". Individua il lavoro futuro che deriva dalla conoscenza consolidata del progetto e crea ogni elemento direttamente come `repodoc/specs/SPEC-xxx-<title>.yaml` minimo con `status: proposed`. Non esiste un catalogo feature separato.
 
 ## Prima di iniziare

@@ -1,0 +1,39 @@
+# SOLO MODELLO VUOTO / EMPTY EXAMPLE ONLY.
+# Copia questo file FUORI dalla repository prima di inserire dati reali.
+# Copy this file OUTSIDE the repository before entering real values.
+# Indica quel percorso in local_config_path nel repodoc.yaml del progetto.
+# Set local_config_path in the project's repodoc.yaml to that external path.
+# Non committare, stampare o riportare nei prompt il file compilato.
+# Never commit, print, or include the populated file in prompts.
+# Valori: stringhe non vuote o null (non configurato); aggiungi altri parametri
+# con un commento che ne spieghi lo scopo. Questo modello non viene installato.
+# Values: non-empty strings or null (not configured); add other parameters with
+# comments explaining their purpose. This example is not installed automatically.
+
+# Application/Client ID dell'app Azure / Azure application's Application/Client ID.
+azure_app_id: null
+
+# Client secret della stessa app / Client secret for the same application.
+azure_client_secret: null
+
+# Tenant Azure per l'autenticazione / Azure tenant used for authentication.
+azure_tenant_id: null
+
+# Subscription Azure su cui lavorare / Azure subscription to work in.
+azure_subscription_id: null
+
+# Resource ID completo della risorsa target / Full resource ID of the target resource.
+# Deve essere coerente con la subscription / Must match the subscription.
+azure_resource_id: null
+
+# Host o endpoint del server SQL / SQL server host or endpoint.
+sql_server: null
+
+# Nome del database SQL / SQL database name.
+sql_database: null
+
+# Stringa di connessione SQL, incluse le credenziali se richieste dal progetto.
+# SQL connection string, including credentials if required by the project.
+# Se server/database sono compilati, devono coincidere con il target della stringa.
+# If server/database are set, they must match the connection string's target.
+sql_connection_string: null

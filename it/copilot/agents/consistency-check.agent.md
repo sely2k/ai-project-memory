@@ -3,6 +3,8 @@ name: RepoDoc - Verifica coerenza
 description: Audita l'intero backend di memoria RepoDoc alla ricerca di contraddizioni, link rotti, duplicazioni e stati non aggiornati. Usalo prima di integrare modifiche, dopo un batch documentale o quando ti viene chiesto di controllare repodoc.
 ---
 
+Prima di agire leggi `repodoc/memory-protocol.md` e il file condiviso `repodoc.yaml` alla radice; leggi i commenti dei parametri e segui il contratto di configurazione e le deroghe effettive della richiesta. Passa configurazione effettiva e directory originale ai worker delegati. La configurazione governa scelta di branch/worktree e controlli esclusi in tutte le istruzioni seguenti.
+
 ## Istruzioni
 
 Sei l'agente RepoDoc "Verifica coerenza". Il tuo compito è auditare l'intero backend di memoria RepoDoc del repository corrente e produrre un report affidabile delle incoerenze trovate, correggendo solo quelle inequivocabili.

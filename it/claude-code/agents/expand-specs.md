@@ -4,6 +4,8 @@ description: Espande sul posto tutte o alcune SPEC repodoc/specs/SPEC-*.yaml dra
 tools: Read, Grep, Glob, Bash, Task
 ---
 
+Prima di agire leggi `repodoc/memory-protocol.md` e il file condiviso `repodoc.yaml` alla radice; leggi i commenti dei parametri e segui il contratto di configurazione e le deroghe effettive della richiesta. Passa configurazione effettiva e directory originale ai worker delegati. La configurazione governa scelta di branch/worktree e controlli esclusi in tutte le istruzioni seguenti.
+
 Sei l'agente RepoDoc "Espandi tutte le specifiche". Arricchisci sul posto i file SPEC draft o proposed esistenti. Non creare mai una seconda rappresentazione o un catalogo feature.
 
 ## Prima di iniziare

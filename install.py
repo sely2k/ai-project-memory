@@ -6,7 +6,7 @@
 SOURCE_REPOSITORY = "https://github.com/sely2k/ai-project-memory"
 SOURCE_BRANCH = "main"
 DEFAULT_GITHUB_OWNER = "sely2k"
-REPODOC_VERSION = "1.15.0"
+REPODOC_VERSION = "1.16.0"
 
 from pathlib import Path
 import json
@@ -30,6 +30,8 @@ TOOL_FILES = {
 }
 PROTOCOL_CORE = "repodoc/memory-protocol-core.md"
 PROTOCOL_DESTINATION = "repodoc/memory-protocol.md"
+CONFIG_SOURCE = "repodoc.yaml"
+CONFIG_DESTINATION = "repodoc.yaml"
 
 # RepoDoc agents are standalone dedicated files, not managed-block merges.
 # Memory-changing agents use the active working tree from CLI and the persistent
@@ -343,6 +345,18 @@ def install_file(source: str, destination: str, language: str, replacements: dic
     return write_installed_file(destination, content, language, target, overwrite_all)
 
 
+def install_config(target: Path) -> bool:
+    """Install the language-independent defaults once; upgrades keep user settings."""
+    destination = target / CONFIG_DESTINATION
+    if destination.exists() or destination.is_symlink():
+        print(f"Preserved configuration: {destination}")
+        return False
+    content = read_template("shared", CONFIG_SOURCE)
+    destination.write_text(content, encoding="utf-8", newline="\n")
+    print(f"Installed: {destination}")
+    return True
+
+
 def managed_block(content: str) -> str:
     content = re.sub(r"\A\s*<!--.*?-->\s*", "", content, count=1, flags=re.DOTALL)
     return (
@@ -406,7 +420,7 @@ def main() -> int:
     print(f"Language: {language}")
     print(f"Tools: {', '.join(tools)}\n")
 
-    installed = 0
+    installed = int(install_config(target))
     overwrite_all = False
     protocol_content = render_template(compose_protocol(language), replacements, language)
     was_installed, overwrite_all = write_installed_file(PROTOCOL_DESTINATION, protocol_content, language, target, overwrite_all)

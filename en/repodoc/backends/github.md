@@ -94,7 +94,7 @@ Determine the mode from the environment that originated the work, not from the n
 
 ### Persistent pull request for chat
 
-In chat mode, **do not modify the main branch directly.**
+In chat mode, **do not modify the configured base branch directly.**
 
 Use the GitHub PR number without leading zeros. Valid title:
 
@@ -105,11 +105,11 @@ Use the GitHub PR number without leading zeros. Valid title:
 Before writing, follow these steps in order:
 
 1. **Find an open PR matching the title above.**
-   - If exactly one matching PR exists, use its branch.
+   - If exactly one matching PR exists, verify that it originates from and targets the configured base branch, then use its branch; stop on a mismatch.
    - If several exist, list them and ask the user which one to use.
    - If the only matching PR is closed or merged, treat it as nonexistent and move to step 2.
 2. **If no open matching PR exists, create one:**
-   - from the updated default branch, create `repodoc/project-memory-<YYYYMMDD-HHMMSS>`;
+   - from the updated base branch configured in `repodoc.yaml`, create `repodoc/project-memory-<YYYYMMDD-HHMMSS>`;
    - open the PR with the provisional title `repodoc/pending-ProjectMemory`;
    - immediately rename the title to `repodoc/<PR_NUMBER>-ProjectMemory`.
 3. **Check the write access of the active GitHub connector** (creating/modifying files and commits).
@@ -145,9 +145,11 @@ Only when explicitly requested, for a `SPEC-xxx-<title>` file with `status: read
 
 Use the repository's documented contribution conventions when they exist. Otherwise:
 
-- resolve the target branch from the user's request; if none is given, use the repository's default branch;
+Resolve the base and integration target exclusively from `base_branch` in `repodoc.yaml`; `TARGET_BRANCH` must match that value. If it is missing, null, invalid, unavailable, or conflicts with supplied context, stop before branch creation or implementation and report the configuration to fix. Do not select a branch from the current checkout, a prompt, conventions, or a remote default. Before each SPEC, verify the up-to-date configured base and record its exact `BASE_COMMIT`; create a separate `feature/<lowercase-spec-id>-<title-slug>` directly from that commit, never from another feature branch or an unintegrated predecessor. Dependencies must already be integrated into the configured base. On resume, verify the existing branch/checkpoint against this base and its SPEC scope; stop on incompatible ancestry or unrelated feature changes without automatically resetting or rebasing. Apply the same rule with or without worktrees. Independent review must verify this origin and that the PR/integration target matches the configuration.
+
+- resolve the starting/target branch exclusively from `base_branch` in `repodoc.yaml`;
 - create `feature/<lowercase-spec-id>-<title-slug>` for each SPEC, for example `feature/spec-005-short-title`;
-- prefer an isolated git worktree so the user's current checkout and unrelated changes remain untouched;
+- follow `use_worktree` from the shared configuration: isolated worktree when true, dedicated branch in the current checkout when false, always preserving unrelated work;
 - in `pull-request` mode, push the branch and open a PR against the target branch, but do not merge it;
 - in `direct-merge` mode, proceed only when the current request explicitly authorizes direct merge; selection-wide authorization applies to the whole train. Prefer a merge commit unless repository conventions say otherwise, then push and verify the remote target;
 - before pushing a target branch, inspect its deployment triggers and obtain any separately required authorization;

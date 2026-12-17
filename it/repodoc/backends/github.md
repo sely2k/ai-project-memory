@@ -94,7 +94,7 @@ Determina la modalità dall'ambiente che ha originato il lavoro, non dal nome de
 
 ### Pull Request persistente per la chat
 
-In modalità chat, **non modificare direttamente il branch principale.**
+In modalità chat, **non modificare direttamente il branch base configurato.**
 
 Titolo valido della PR (numero GitHub, senza zeri iniziali):
 
@@ -105,11 +105,11 @@ Titolo valido della PR (numero GitHub, senza zeri iniziali):
 Prima di scrivere, segui questi passi in ordine:
 
 1. **Cerca una PR aperta conforme al titolo sopra.**
-   - Se esiste una sola PR conforme, usa il suo branch.
+   - Se esiste una sola PR conforme, verifica che derivi dalla base configurata e abbia quella base come target, poi usa il suo branch; fermati in caso di discrepanza.
    - Se ne esistono più di una, elencale e chiedi all'utente quale usare.
    - Se l'unica PR conforme è chiusa o mergiata, trattala come inesistente e passa al punto 2.
 2. **Se non esiste una PR aperta conforme, creala:**
-   - dal branch predefinito aggiornato, crea `repodoc/project-memory-<YYYYMMDD-HHMMSS>`;
+   - dal branch base aggiornato configurato in `repodoc.yaml`, crea `repodoc/project-memory-<YYYYMMDD-HHMMSS>`;
    - apri la PR con titolo provvisorio `repodoc/pending-ProjectMemory`;
    - rinomina subito il titolo in `repodoc/<PR_NUMBER>-ProjectMemory`.
 3. **Verifica l'accesso in scrittura del connector GitHub in uso** (creazione/modifica di file e commit).
@@ -145,9 +145,11 @@ Solo su richiesta esplicita, per un file `SPEC-xxx-<title>` con `status: ready`:
 
 Usa le convenzioni di contribuzione documentate dalla repository quando esistono. Altrimenti:
 
-- risolvi il branch target dalla richiesta dell'utente; se non è indicato, usa il branch predefinito della repository;
+Risolvi base e target di integrazione esclusivamente da `base_branch` in `repodoc.yaml`; `TARGET_BRANCH` deve coincidere con quel valore. Se manca, è null, non valido, non disponibile o in conflitto con il contesto fornito, fermati prima di creare branch o implementare e segnala la configurazione da correggere. Non scegliere il branch dal checkout corrente, da un prompt, dalle convenzioni o dal default remoto. Prima di ogni SPEC verifica la base configurata aggiornata e registra il suo `BASE_COMMIT` esatto; crea un `feature/<spec-id-minuscolo>-<slug-titolo>` separato direttamente da quel commit, mai da un altro branch feature o da un predecessore non integrato. Le dipendenze devono essere già integrate nella base configurata. Alla ripresa verifica branch/checkpoint esistenti rispetto a questa base e all'ambito della SPEC; fermati per ascendenza incompatibile o modifiche di altre feature senza eseguire automaticamente reset o rebase. Applica la stessa regola con o senza worktree. La revisione indipendente deve verificare questa origine e che il target della PR/integrazione coincida con la configurazione.
+
+- risolvi il branch di partenza/target esclusivamente da `base_branch` in `repodoc.yaml`;
 - crea `feature/<spec-id-minuscolo>-<slug-titolo>` per ogni SPEC, per esempio `feature/spec-005-titolo-breve`;
-- preferisci un git worktree isolato per non interferire con il checkout corrente dell'utente e con modifiche estranee;
+- segui `use_worktree` dalla configurazione condivisa: worktree isolato con true, branch dedicato nel checkout corrente con false, preservando sempre lavoro estraneo;
 - in modalità `pull-request`, esegui il push del branch e apri una PR verso il branch target, senza eseguire il merge;
 - in modalità `direct-merge`, procedi soltanto quando la richiesta corrente autorizza esplicitamente il merge diretto; l'autorizzazione per una selezione vale per l'intero treno. Preferisci un merge commit salvo convenzioni diverse, poi pubblica e verifica il target remoto;
 - prima del push su un target, verifica i trigger di deployment e ottieni ogni autorizzazione aggiuntiva richiesta;

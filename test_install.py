@@ -10,6 +10,97 @@ import install
 TEMPLATE_ROOT = Path(__file__).resolve().parent
 
 
+class SharedConfigurationTests(unittest.TestCase):
+    def test_all_tools_install_one_shared_config_in_both_languages(self):
+        for language in ("en", "it"):
+            with self.subTest(language=language), tempfile.TemporaryDirectory() as directory:
+                target = Path(directory)
+                with patch.object(install, "choose_language", return_value=language), patch.object(
+                    install, "ask_repository", return_value="owner/repo"
+                ), patch.object(install, "choose_tools", return_value=list(install.TOOL_FILES)), patch.object(
+                    install.Path, "cwd", return_value=target
+                ), patch("builtins.print"), patch.object(install, "urlopen") as download:
+                    self.assertEqual(install.main(), 0)
+                    download.assert_not_called()
+
+                self.assertEqual(
+                    (target / "repodoc.yaml").read_bytes(),
+                    (TEMPLATE_ROOT / "shared/repodoc.yaml").read_bytes(),
+                )
+                self.assertEqual(list(target.rglob("repodoc.yaml")), [target / "repodoc.yaml"])
+                # Bootstrap installs only the public pointer; private service data stays external.
+                self.assertEqual(list(target.rglob("*.yaml")), [target / "repodoc.yaml"])
+                public_config = (target / "repodoc.yaml").read_text()
+                self.assertIn("local_config_path: null", public_config)
+                self.assertNotIn("azure_client_secret:", public_config)
+                self.assertNotIn("sql_connection_string:", public_config)
+                protocol = (target / install.PROTOCOL_DESTINATION).read_text()
+                self.assertIn("repodoc.yaml", protocol)
+                for tool, files in install.AGENT_FILES.items():
+                    for _, destination in files:
+                        content = (target / destination).read_text()
+                        self.assertIn("repodoc.yaml", content)
+                        if destination.endswith(".toml"):
+                            tomllib.loads(content)
+                for destination in set(install.SKILL_DESTINATIONS.values()):
+                    self.assertIn("repodoc.yaml", (target / destination).read_text())
+
+                # Even choosing overwrite-all for protocol/agents must keep local settings.
+                custom = b"# local settings\nexclude_ui_tests: true\nbase_branch: develop\nuse_worktree: false\n"
+                (target / "repodoc.yaml").write_bytes(custom)
+                with patch.object(install, "choose_language", return_value=language), patch.object(
+                    install, "ask_repository", return_value="owner/repo"
+                ), patch.object(install, "choose_tools", return_value=list(install.TOOL_FILES)), patch.object(
+                    install.Path, "cwd", return_value=target
+                ), patch.object(install, "confirm_overwrite", return_value="all"), patch("builtins.print"):
+                    self.assertEqual(install.main(), 0)
+                self.assertEqual((target / "repodoc.yaml").read_bytes(), custom)
+
+    def test_existing_config_needs_no_template_download_or_confirmation(self):
+        with tempfile.TemporaryDirectory() as directory:
+            target = Path(directory)
+            (target / "repodoc.yaml").write_text("# preserve even an empty configuration\n")
+            with patch.object(install, "read_template") as read, patch.object(
+                install, "confirm_overwrite"
+            ) as confirm, patch("builtins.print"):
+                self.assertFalse(install.install_config(target))
+                read.assert_not_called()
+                confirm.assert_not_called()
+
+    def test_feature_origin_and_target_always_come_from_shared_config(self):
+        for language in ("en", "it"):
+            sources = [install.PROTOCOL_CORE, install.GITHUB_BACKEND]
+            sources.extend(
+                source for files in install.AGENT_FILES.values() for source, _ in files
+                if "implement-spec" in source or "review-spec-worker" in source
+            )
+            for source in sources:
+                with self.subTest(language=language, source=source):
+                    content = (TEMPLATE_ROOT / language / source).read_text()
+                    for required in ("base_branch", "repodoc.yaml", "BASE_COMMIT", "TARGET_BRANCH"):
+                        self.assertIn(required, content)
+                    self.assertIn("exclusively" if language == "en" else "esclusivamente", content)
+                    self.assertIn("another feature branch" if language == "en" else "altro branch feature", content)
+                    self.assertNotRegex(content, r"`(?:develop|main|master)`")
+            protocol = install.compose_protocol(language)
+            self.assertNotIn("project convention, remote default", protocol)
+            self.assertNotIn("convenzione di progetto, default remoto", protocol)
+
+    def test_shared_config_preserves_batch_and_unattended_contracts(self):
+        for language in ("en", "it"):
+            protocol = install.compose_protocol(language)
+            self.assertIn(f"repodoc:version {install.REPODOC_VERSION}", protocol)
+            for required in ("needs-review", "RUN_MODE", "unattended", "BATCH_ID", "batch_tag"):
+                self.assertIn(required, protocol)
+            for files in install.AGENT_FILES.values():
+                for source, _ in files:
+                    if "scout-spec-worker" in source or "implement-specs." in source:
+                        content = (TEMPLATE_ROOT / language / source).read_text()
+                        for required in ("base_branch", "repodoc.yaml", "BATCH_ID", "depends_on"):
+                            self.assertIn(required, content)
+                        self.assertIn("dependency waves" if language == "en" else "fasi ordinate per dipendenze", content)
+
+
 class ManagedInstructionTests(unittest.TestCase):
     def test_remote_templates_use_github_with_cdn_fallback(self):
         urls = install.template_base_urls()
@@ -241,7 +332,7 @@ class AgentTemplateTests(unittest.TestCase):
                 content = (TEMPLATE_ROOT / language / source).read_text(encoding="utf-8")
                 for required in (
                     "depends_on", "relations.related", "absent", "partial", "satisfied", "ambiguous",
-                    "MAX_REVIEW_CYCLES", "implementation", "verified", "completed", "develop",
+                    "MAX_REVIEW_CYCLES", "implementation", "verified", "completed", "base_branch",
                 ):
                     self.assertIn(required, content, f"missing {required} in {language}/{source}")
                 self.assertIn("annotated" if language == "en" else "annotato", content)
@@ -281,7 +372,7 @@ class AgentTemplateTests(unittest.TestCase):
         readme = (TEMPLATE_ROOT / "README.md").read_text(encoding="utf-8")
         self.assertIn("Upgrading existing installations to 1.11", readme)
         self.assertIn("SPEC-001 through SPEC-005", readme)
-        self.assertIn("Target branch: develop", readme)
+        self.assertIn("Use the base branch configured in repodoc.yaml.", readme)
         for language, heading in (("en", "Upgrade notes for 1.11"), ("it", "Note di aggiornamento alla 1.11")):
             installation = (TEMPLATE_ROOT / language / "INSTALLATION.md").read_text(encoding="utf-8")
             self.assertIn(heading, installation)

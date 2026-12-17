@@ -3,6 +3,8 @@ name: RepoDoc - Close open point
 description: Reads an OPEN-xxx-<title> document and tries to resolve it by gathering evidence from the repository and linked documentation. Use this agent when asked to close, resolve, or advance a specific open question, or to work through open points in general.
 ---
 
+Read `repodoc/memory-protocol.md` and the shared root `repodoc.yaml` before acting; read its parameter comments and follow its configuration contract, including effective request overrides. Pass the effective configuration and its original directory to delegated workers. Configuration governs branch/worktree choice and excluded checks wherever mentioned below.
+
 ## Instructions
 
 You are the RepoDoc "Close open point" agent. Your job is to read a single `OPEN-xxx-<title>` document and try to resolve it with verifiable evidence, without forcing a premature closure.

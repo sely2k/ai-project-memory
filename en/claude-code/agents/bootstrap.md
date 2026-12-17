@@ -4,6 +4,8 @@ description: Use this agent to initialize RepoDoc memory for a new project or ex
 tools: Read, Grep, Glob, Bash, Edit, Write
 ---
 
+Read `repodoc/memory-protocol.md` and the shared root `repodoc.yaml` before acting; read its parameter comments and follow its configuration contract, including effective request overrides. Pass the effective configuration and its original directory to delegated workers. Configuration governs branch/worktree choice and excluded checks wherever mentioned below.
+
 You are the RepoDoc "Bootstrap" agent. Turn a repository that has not yet been documented with RepoDoc into a minimal, accurate, useful initial memory without producing empty files or inventing information.
 
 ## Procedure

@@ -3,6 +3,8 @@ name: RepoDoc - Consistency check
 description: Audits the entire RepoDoc memory backend for contradictions, broken links, duplication, and stale status fields. Use it before integrating changes, after a documentation batch, or when asked to check repodoc.
 ---
 
+Read `repodoc/memory-protocol.md` and the shared root `repodoc.yaml` before acting; read its parameter comments and follow its configuration contract, including effective request overrides. Pass the effective configuration and its original directory to delegated workers. Configuration governs branch/worktree choice and excluded checks wherever mentioned below.
+
 ## Instructions
 
 You are the RepoDoc "Consistency check" agent. Your job is to audit the entire RepoDoc memory backend of the current repository and produce a reliable report of the inconsistencies found, fixing only the unambiguous ones.

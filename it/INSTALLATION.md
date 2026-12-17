@@ -10,6 +10,7 @@ GitHub è il backend di memoria supportato. `install.py` compone `it/repodoc/mem
 
 | Strumento | File sorgente | Destinazione nel repository target | Installazione |
 |---|---|---|---|
+| Configurazione condivisa | `shared/repodoc.yaml` (indipendente dalla lingua) | `repodoc.yaml` | Installata una sola volta per tutti gli strumenti; la configurazione esistente è sempre preservata. |
 | Protocollo condiviso | `it/repodoc/memory-protocol-core.md` + `it/repodoc/backends/github.md` | `repodoc/memory-protocol.md` | L'installer compone i due file e sostituisce il repository GitHub. Tutte le istruzioni CLI referenziano il file risultante. |
 | Claude Code | `it/claude-code/CLAUDE.md` | `.claude/CLAUDE.md` | Copia il file creando `.claude/` se necessario. |
 | OpenAI Codex CLI | `it/codex/AGENTS.md` | `AGENTS.md` | Copia nella root del repository. |
@@ -102,6 +103,7 @@ La skill `repodoc-spec-expand` è un unico contenuto sorgente, copiato nel perco
 ├── .agents/
 │   └── skills/
 │       └── repodoc-spec-expand/SKILL.md
+├── repodoc.yaml                       # shared runtime configuration
 ├── repodoc/
 │   ├── memory-protocol.md
 │   ├── chatgpt-instruction.md
@@ -156,3 +158,12 @@ Riesegui l'installer per ottenere `repodoc-implement-specs` aggiornato. Ora riso
 ## Note di aggiornamento alla 1.15
 
 Riesegui l'installer per ottenere protocollo e `repodoc-implement-specs` aggiornati. Dopo che ogni SPEC di un batch è integrata, verificata e taggata, viene creato un tag annotato di batch `batch/<BATCH_ID>/completed` sul merge commit dell'ultima SPEC integrata, registrato in `implementation.integration.batch_tag` di ogni SPEC, nel piano e — se il batch corrisponde a un gruppo di consegna — sotto quel gruppo in `repodoc/specs/index.md`. I batch bloccati o parziali non ricevono il tag di batch. Nessuna migrazione richiesta.
+
+## Note di aggiornamento alla 1.16
+
+
+Riesegui l’installer per installare `repodoc.yaml` alla radice e aggiornare protocollo, agenti e skill. La configurazione esistente è sempre preservata, anche sovrascrivendo tutti gli altri file. Tutti gli strumenti leggono la stessa mappa YAML piatta; significato e default dei parametri sono documentati nei commenti dello YAML. Imposta `exclude_ui_tests: true` per escludere i test UI, imposta `local_config_path` verso uno YAML privato esterno per i dati Azure, SQL e degli altri servizi, `base_branch` e `use_worktree`. Leggi i commenti di ogni parametro in `repodoc.yaml`; il protocollo installato descrive le regole comuni di esecuzione.
+
+Tieni la configurazione locale compilata fuori dalla repository; `shared/local-config.example.yaml` è un modello di struttura vuoto e non viene installato automaticamente. I file `repodoc.yaml` versionati esistenti sono preservati: sposta eventuali dati dei servizi fuori da essi prima dell’uso.
+
+Base di implementazione e target di integrazione provengono ora soltanto da `base_branch`. Configuralo prima di implementare; branch feature, di piano e di revisione partono dalla base aggiornata. Nei batch con dipendenze, revisiona e integra una fase prima di avviare la successiva, mantenendo tag di completamento batch e modalità supervised/unattended.
