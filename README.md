@@ -12,7 +12,9 @@ It gives AI assistants one versioned source of truth for established project kno
 - RepoDoc agents for Claude Code, Codex, and GitHub Copilot: guided bootstrap, diagnostics, consistency, SPEC workflows, plus an implementation orchestrator, a batch scout/planner, an isolated implementer, and an independent read-only reviewer. Approved SPECs are grouped into a planned, reviewable batch and implemented sequentially with fresh workers per SPEC.
 - An interactive installer that places each file in the location expected by the selected tools.
 
-The language packages are under [`it/`](it/INSTALLATION.md) and [`en/`](en/INSTALLATION.md). Each `INSTALLATION.md` contains the complete source-to-target file mapping.
+The language packages are under [`src/it/`](src/it/INSTALLATION.md) and [`src/en/`](src/en/INSTALLATION.md). Each `INSTALLATION.md` contains the complete source-to-target file mapping.
+
+Both installers use the [component catalog](src/shared/catalog.json) in `src/shared/`. When developing RepoDoc itself, edit the templates under `src/` and keep project memory in the top-level `repodoc/` directory.
 
 ## Quick install with uv
 
@@ -41,9 +43,10 @@ The source repository and branch are configured near the top of [`install.py`](i
 ```python
 SOURCE_REPOSITORY = "https://github.com/sely2k/ai-project-memory"
 SOURCE_BRANCH = "main"
+SOURCE_DIR = "src"
 ```
 
-Change these values if you publish the templates under another repository or branch.
+Change these values if you publish the templates under another repository or branch. The templates and the catalog must sit under `SOURCE_DIR` in that repository.
 
 ## Local installation
 
@@ -55,7 +58,7 @@ cd /path/to/target-repository
 uv run /path/to/ai-project-memory/install.py
 ```
 
-When the templates are available beside `install.py`, the installer reads them locally. Otherwise, it downloads them from `SOURCE_REPOSITORY`.
+The installer looks for each file under `src/` next to `install.py`. It downloads missing files from the same path in `SOURCE_REPOSITORY`.
 
 ## Installed layout
 
@@ -86,7 +89,7 @@ The `.claude/agents/`, `.codex/agents/`, `.github/agents/`, and `.agents/skills/
 
 ## Shared configuration
 
-RepoDoc installs one language-independent `repodoc.yaml` at the target repository root from [`shared/repodoc.yaml`](shared/repodoc.yaml). Every tool, agent, and skill reads it through the shared protocol. The installer always preserves an existing configuration, even when overwriting all other files. Re-run the installer to update the protocol and all selected agents/skills as well.
+RepoDoc installs one language-independent `repodoc.yaml` at the target repository root from [`src/shared/repodoc.yaml`](src/shared/repodoc.yaml). Every tool, agent, and skill reads it through the shared protocol. The installer always preserves an existing configuration, even when overwriting all other files. Re-run the installer to update the protocol and all selected agents/skills as well.
 
 The versioned file holds agent options and the path to one private YAML outside the repository. Each parameter is explained in the YAML comments, which agents must read along with the values.
 
@@ -100,7 +103,7 @@ use_worktree: false
 max_review_cycles: 3
 ```
 
-The external file contains the actual project data: Azure App ID, client secret, tenant, subscription, resource ID, SQL server, database, connection string, and any other locally required settings. Copy the empty [`shared/local-config.example.yaml`](shared/local-config.example.yaml) outside the repository before filling it in, and point `local_config_path` at that copy. The installer does not create or populate a private file automatically and preserves an existing `repodoc.yaml`; move any service data from an older configuration to the external file yourself.
+The external file contains the actual project data: Azure App ID, client secret, tenant, subscription, resource ID, SQL server, database, connection string, and any other locally required settings. Copy the empty [`src/shared/local-config.example.yaml`](src/shared/local-config.example.yaml) outside the repository before filling it in, and point `local_config_path` at that copy. The installer does not create or populate a private file automatically and preserves an existing `repodoc.yaml`; move any service data from an older configuration to the external file yourself.
 
 A local coding agent uses the external data through local processes only when needed. It passes only the resolved file path to workers, never the private values, and must not echo them into output, prompts, reports, or memory. Remote chats/connectors cannot access the machine's external file; operations requiring it need a coding-agent environment with local access. Keep the populated file outside the repository and its worktrees, including outside ignored directories. The starting branch and integration target still come exclusively from `base_branch` in the versioned YAML. This is agent-interpreted configuration, not an automatic login or deployment runtime.
 
@@ -110,7 +113,7 @@ Edit the text in `custom_instructions: |` to change those project rules without 
 
 ## Using the RepoDoc agents
 
-Once installed, each agent is just a normal custom agent (or skill) for its tool: describe what you want and the tool matches your request against the agent's `description`, or reference it by its `name` directly if your tool version supports explicit selection. None of them ever publishes a GitHub issue on its own — turning a `status: ready` spec into an actual issue is a separate, explicit step described in the backend's ["Publishing specs as issues"](en/repodoc/backends/github.md#publishing-specs-as-issues) section, only ever run on request.
+Once installed, each agent is just a normal custom agent (or skill) for its tool: describe what you want and the tool matches your request against the agent's `description`, or reference it by its `name` directly if your tool version supports explicit selection. None of them ever publishes a GitHub issue on its own — turning a `status: ready` spec into an actual issue is a separate, explicit step described in the backend's ["Publishing specs as issues"](src/en/repodoc/backends/github.md#publishing-specs-as-issues) section, only ever run on request.
 
 | Agent | Run it when... | What it does |
 |---|---|---|
@@ -173,3 +176,15 @@ Re-run the installer to pick up the updated protocol and `repodoc-implement-spec
 ## Upgrading existing installations to 1.16
 
 Re-run the installer to update the protocol and all selected agents/skills and install `repodoc.yaml` once. Existing configuration is preserved. Set `base_branch` explicitly and `local_config_path` to a private YAML outside the repository containing the project’s Azure/SQL data and credentials. Use the empty example linked above; never put populated service configuration in Git. Parameter descriptions live in the YAML comments. Use `custom_instructions` to choose the `per-spec` or `batch-parent` implementation workflow and define branch/merge/PR policies without modifying the protocol; `max_review_cycles` sets the review/fix limit per SPEC. The template creates SPECs on the configured base without PRs, merges implementation features into their batch parent, and merges/pushes the reviewed batch into the configured base, retaining supervised/unattended modes and completion tags.
+
+## Upgrading to 1.17 (not backward compatible with 1.16 and earlier)
+
+The templates, the shared configuration, and the component catalog moved under `src/` (`src/en/`, `src/it/`, `src/shared/`). Installers from 1.16 and earlier download from the old paths and no longer work against this repository: always run the current `install.py`, either from a fresh clone or through the `uv run` URL above. Installed files and destinations are unchanged, and an existing `repodoc.yaml` is still preserved.
+
+## Development
+
+Edit the templates under `src/`. Run the tests from the repository root with Python 3.11 or newer:
+
+```bash
+uv run --no-project --python 3.12 --with "questionary>=2.1,<3" python -m unittest discover -s tests -t .
+```

@@ -7,7 +7,8 @@ from unittest.mock import patch
 
 import install
 
-TEMPLATE_ROOT = Path(__file__).resolve().parent
+REPO_ROOT = Path(__file__).resolve().parents[1]
+TEMPLATE_ROOT = REPO_ROOT / "src"
 
 
 class SharedConfigurationTests(unittest.TestCase):
@@ -157,8 +158,16 @@ class ManagedInstructionTests(unittest.TestCase):
     def test_remote_templates_use_github_with_cdn_fallback(self):
         urls = install.template_base_urls()
 
-        self.assertEqual(urls[0], "https://raw.githubusercontent.com/sely2k/ai-project-memory/main")
-        self.assertEqual(urls[1], "https://cdn.jsdelivr.net/gh/sely2k/ai-project-memory@main")
+        self.assertEqual(urls[0], "https://raw.githubusercontent.com/sely2k/ai-project-memory/main/src")
+        self.assertEqual(urls[1], "https://cdn.jsdelivr.net/gh/sely2k/ai-project-memory@main/src")
+
+    def test_standalone_installer_downloads_shared_catalog(self):
+        catalog = (TEMPLATE_ROOT / "shared/catalog.json").read_bytes()
+        with tempfile.TemporaryDirectory() as directory, patch.object(
+            install, "__file__", str(Path(directory) / "install.py")
+        ), patch.object(install, "urlopen", return_value=BytesIO(catalog)) as download:
+            self.assertEqual(install.load_catalog(), install.CATALOG)
+        self.assertEqual(download.call_args.args[0], f"{install.template_base_urls()[0]}/shared/catalog.json")
 
     def test_remote_template_falls_back_to_cdn_after_github_timeout(self):
         with patch.object(install.Path, "is_file", return_value=False), patch.object(
@@ -421,7 +430,7 @@ class AgentTemplateTests(unittest.TestCase):
                     self.assertNotIn("Write", front_matter)
 
     def test_documentation_contains_migration_and_ready_to_use_train_example(self):
-        readme = (TEMPLATE_ROOT / "README.md").read_text(encoding="utf-8")
+        readme = (REPO_ROOT / "README.md").read_text(encoding="utf-8")
         self.assertIn("Upgrading existing installations to 1.11", readme)
         self.assertIn("SPEC-001 through SPEC-005", readme)
         self.assertIn("Use the base branch configured in repodoc.yaml.", readme)
@@ -518,6 +527,3 @@ class AgentTemplateTests(unittest.TestCase):
             self.assertNotIn("Edit", front_matter)
             self.assertNotIn("Write", front_matter)
 
-
-if __name__ == "__main__":
-    unittest.main()

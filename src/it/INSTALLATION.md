@@ -4,19 +4,19 @@ Questa repository contiene file sorgente da distribuire nei progetti target. Cop
 
 ## Backend di memoria
 
-GitHub è il backend di memoria supportato. `install.py` compone `it/repodoc/memory-protocol-core.md` con `it/repodoc/backends/github.md`, sostituisce `GITHUB_REPOSITORY: <owner>/<repo>` e scrive il risultato in `repodoc/memory-protocol.md`.
+GitHub è il backend di memoria supportato. `install.py` compone `src/it/repodoc/memory-protocol-core.md` con `src/it/repodoc/backends/github.md`, sostituisce `GITHUB_REPOSITORY: <owner>/<repo>` e scrive il risultato in `repodoc/memory-protocol.md`.
 
 ## Mappa dei file
 
 | Strumento | File sorgente | Destinazione nel repository target | Installazione |
 |---|---|---|---|
-| Configurazione condivisa | `shared/repodoc.yaml` (indipendente dalla lingua) | `repodoc.yaml` | Installata una sola volta per tutti gli strumenti; la configurazione esistente è sempre preservata. |
-| Protocollo condiviso | `it/repodoc/memory-protocol-core.md` + `it/repodoc/backends/github.md` | `repodoc/memory-protocol.md` | L'installer compone i due file e sostituisce il repository GitHub. Tutte le istruzioni CLI referenziano il file risultante. |
-| Claude Code | `it/claude-code/CLAUDE.md` | `.claude/CLAUDE.md` | Copia il file creando `.claude/` se necessario. |
-| OpenAI Codex CLI | `it/codex/AGENTS.md` | `AGENTS.md` | Copia nella root del repository. |
-| GitHub Copilot | `it/copilot/copilot-instructions.md` | `.github/copilot-instructions.md` | Copia il file creando `.github/` se necessario. |
-| ChatGPT Project | `it/chatgpt/instruction.md` | `repodoc/chatgpt-instruction.md` | L'installer sostituisce `<owner>/<repo>`; incolla poi il contenuto nelle istruzioni del Project. |
-| Claude Project | `it/claude/instruction.md` | `repodoc/claude-chat-instruction.md` | L'installer sostituisce `<owner>/<repo>`; incolla poi il contenuto nelle Project Instructions. |
+| Configurazione condivisa | `src/shared/repodoc.yaml` (indipendente dalla lingua) | `repodoc.yaml` | Installata una sola volta per tutti gli strumenti; la configurazione esistente è sempre preservata. |
+| Protocollo condiviso | `src/it/repodoc/memory-protocol-core.md` + `src/it/repodoc/backends/github.md` | `repodoc/memory-protocol.md` | L'installer compone i due file e sostituisce il repository GitHub. Tutte le istruzioni CLI referenziano il file risultante. |
+| Claude Code | `src/it/claude-code/CLAUDE.md` | `.claude/CLAUDE.md` | Copia il file creando `.claude/` se necessario. |
+| OpenAI Codex CLI | `src/it/codex/AGENTS.md` | `AGENTS.md` | Copia nella root del repository. |
+| GitHub Copilot | `src/it/copilot/copilot-instructions.md` | `.github/copilot-instructions.md` | Copia il file creando `.github/` se necessario. |
+| ChatGPT Project | `src/it/chatgpt/instruction.md` | `repodoc/chatgpt-instruction.md` | L'installer sostituisce `<owner>/<repo>`; incolla poi il contenuto nelle istruzioni del Project. |
+| Claude Project | `src/it/claude/instruction.md` | `repodoc/claude-chat-instruction.md` | L'installer sostituisce `<owner>/<repo>`; incolla poi il contenuto nelle Project Instructions. |
 
 ### Agenti RepoDoc
 
@@ -24,40 +24,40 @@ Oltre al file di istruzioni base, per ciascuno strumento selezionato l'installer
 
 | Strumento | File sorgente | Destinazione nel repository target |
 |---|---|---|
-| Claude Code | `it/claude-code/agents/bootstrap.md` | `.claude/agents/repodoc-bootstrap.md` |
-| Claude Code | `it/claude-code/agents/doctor.md` | `.claude/agents/repodoc-doctor.md` |
-| Claude Code | `it/claude-code/agents/consistency-check.md` | `.claude/agents/repodoc-consistency-check.md` |
-| Claude Code | `it/claude-code/agents/close-openpoint.md` | `.claude/agents/repodoc-close-openpoint.md` |
-| Claude Code | `it/claude-code/agents/synthesize-specs.md` | `.claude/agents/repodoc-synthesize-specs.md` |
-| Claude Code | `it/claude-code/agents/expand-specs.md` | `.claude/agents/repodoc-expand-specs.md` |
-| Claude Code | `it/claude-code/agents/expand-spec-worker.md` | `.claude/agents/repodoc-expand-spec-worker.md` |
-| Claude Code | `it/claude-code/agents/implement-specs.md` | `.claude/agents/repodoc-implement-specs.md` |
-| Claude Code | `it/claude-code/agents/implement-spec-worker.md` | `.claude/agents/repodoc-implement-spec-worker.md` |
-| Claude Code | `it/claude-code/agents/scout-spec-worker.md` | `.claude/agents/repodoc-scout-spec-worker.md` |
-| Claude Code | `it/claude-code/agents/review-spec-worker.md` | `.claude/agents/repodoc-review-spec-worker.md` |
-| Claude Code | `it/skills/spec-expand/SKILL.md` | `.claude/skills/repodoc-spec-expand/SKILL.md` |
-| OpenAI Codex CLI | `it/codex/agents/bootstrap.toml` | `.codex/agents/repodoc-bootstrap.toml` |
-| OpenAI Codex CLI | `it/codex/agents/doctor.toml` | `.codex/agents/repodoc-doctor.toml` |
-| OpenAI Codex CLI | `it/codex/agents/consistency-check.toml` | `.codex/agents/repodoc-consistency-check.toml` |
-| OpenAI Codex CLI | `it/codex/agents/close-openpoint.toml` | `.codex/agents/repodoc-close-openpoint.toml` |
-| OpenAI Codex CLI | `it/codex/agents/synthesize-specs.toml` | `.codex/agents/repodoc-synthesize-specs.toml` |
-| OpenAI Codex CLI | `it/codex/agents/expand-specs.toml` | `.codex/agents/repodoc-expand-specs.toml` |
-| OpenAI Codex CLI | `it/codex/agents/implement-specs.toml` | `.codex/agents/repodoc-implement-specs.toml` |
-| OpenAI Codex CLI | `it/codex/agents/implement-spec-worker.toml` | `.codex/agents/repodoc-implement-spec-worker.toml` |
-| OpenAI Codex CLI | `it/codex/agents/scout-spec-worker.toml` | `.codex/agents/repodoc-scout-spec-worker.toml` |
-| OpenAI Codex CLI | `it/codex/agents/review-spec-worker.toml` | `.codex/agents/repodoc-review-spec-worker.toml` |
-| OpenAI Codex CLI | `it/skills/spec-expand/SKILL.md` | `.agents/skills/repodoc-spec-expand/SKILL.md` |
-| GitHub Copilot | `it/copilot/agents/bootstrap.agent.md` | `.github/agents/repodoc-bootstrap.agent.md` |
-| GitHub Copilot | `it/copilot/agents/doctor.agent.md` | `.github/agents/repodoc-doctor.agent.md` |
-| GitHub Copilot | `it/copilot/agents/consistency-check.agent.md` | `.github/agents/repodoc-consistency-check.agent.md` |
-| GitHub Copilot | `it/copilot/agents/close-openpoint.agent.md` | `.github/agents/repodoc-close-openpoint.agent.md` |
-| GitHub Copilot | `it/copilot/agents/synthesize-specs.agent.md` | `.github/agents/repodoc-synthesize-specs.agent.md` |
-| GitHub Copilot | `it/copilot/agents/expand-specs.agent.md` | `.github/agents/repodoc-expand-specs.agent.md` |
-| GitHub Copilot | `it/copilot/agents/implement-specs.agent.md` | `.github/agents/repodoc-implement-specs.agent.md` |
-| GitHub Copilot | `it/copilot/agents/implement-spec-worker.agent.md` | `.github/agents/repodoc-implement-spec-worker.agent.md` |
-| GitHub Copilot | `it/copilot/agents/scout-spec-worker.agent.md` | `.github/agents/repodoc-scout-spec-worker.agent.md` |
-| GitHub Copilot | `it/copilot/agents/review-spec-worker.agent.md` | `.github/agents/repodoc-review-spec-worker.agent.md` |
-| GitHub Copilot | `it/skills/spec-expand/SKILL.md` | `.agents/skills/repodoc-spec-expand/SKILL.md` (se non già scritto da Codex) |
+| Claude Code | `src/it/claude-code/agents/bootstrap.md` | `.claude/agents/repodoc-bootstrap.md` |
+| Claude Code | `src/it/claude-code/agents/doctor.md` | `.claude/agents/repodoc-doctor.md` |
+| Claude Code | `src/it/claude-code/agents/consistency-check.md` | `.claude/agents/repodoc-consistency-check.md` |
+| Claude Code | `src/it/claude-code/agents/close-openpoint.md` | `.claude/agents/repodoc-close-openpoint.md` |
+| Claude Code | `src/it/claude-code/agents/synthesize-specs.md` | `.claude/agents/repodoc-synthesize-specs.md` |
+| Claude Code | `src/it/claude-code/agents/expand-specs.md` | `.claude/agents/repodoc-expand-specs.md` |
+| Claude Code | `src/it/claude-code/agents/expand-spec-worker.md` | `.claude/agents/repodoc-expand-spec-worker.md` |
+| Claude Code | `src/it/claude-code/agents/implement-specs.md` | `.claude/agents/repodoc-implement-specs.md` |
+| Claude Code | `src/it/claude-code/agents/implement-spec-worker.md` | `.claude/agents/repodoc-implement-spec-worker.md` |
+| Claude Code | `src/it/claude-code/agents/scout-spec-worker.md` | `.claude/agents/repodoc-scout-spec-worker.md` |
+| Claude Code | `src/it/claude-code/agents/review-spec-worker.md` | `.claude/agents/repodoc-review-spec-worker.md` |
+| Claude Code | `src/it/skills/spec-expand/SKILL.md` | `.claude/skills/repodoc-spec-expand/SKILL.md` |
+| OpenAI Codex CLI | `src/it/codex/agents/bootstrap.toml` | `.codex/agents/repodoc-bootstrap.toml` |
+| OpenAI Codex CLI | `src/it/codex/agents/doctor.toml` | `.codex/agents/repodoc-doctor.toml` |
+| OpenAI Codex CLI | `src/it/codex/agents/consistency-check.toml` | `.codex/agents/repodoc-consistency-check.toml` |
+| OpenAI Codex CLI | `src/it/codex/agents/close-openpoint.toml` | `.codex/agents/repodoc-close-openpoint.toml` |
+| OpenAI Codex CLI | `src/it/codex/agents/synthesize-specs.toml` | `.codex/agents/repodoc-synthesize-specs.toml` |
+| OpenAI Codex CLI | `src/it/codex/agents/expand-specs.toml` | `.codex/agents/repodoc-expand-specs.toml` |
+| OpenAI Codex CLI | `src/it/codex/agents/implement-specs.toml` | `.codex/agents/repodoc-implement-specs.toml` |
+| OpenAI Codex CLI | `src/it/codex/agents/implement-spec-worker.toml` | `.codex/agents/repodoc-implement-spec-worker.toml` |
+| OpenAI Codex CLI | `src/it/codex/agents/scout-spec-worker.toml` | `.codex/agents/repodoc-scout-spec-worker.toml` |
+| OpenAI Codex CLI | `src/it/codex/agents/review-spec-worker.toml` | `.codex/agents/repodoc-review-spec-worker.toml` |
+| OpenAI Codex CLI | `src/it/skills/spec-expand/SKILL.md` | `.agents/skills/repodoc-spec-expand/SKILL.md` |
+| GitHub Copilot | `src/it/copilot/agents/bootstrap.agent.md` | `.github/agents/repodoc-bootstrap.agent.md` |
+| GitHub Copilot | `src/it/copilot/agents/doctor.agent.md` | `.github/agents/repodoc-doctor.agent.md` |
+| GitHub Copilot | `src/it/copilot/agents/consistency-check.agent.md` | `.github/agents/repodoc-consistency-check.agent.md` |
+| GitHub Copilot | `src/it/copilot/agents/close-openpoint.agent.md` | `.github/agents/repodoc-close-openpoint.agent.md` |
+| GitHub Copilot | `src/it/copilot/agents/synthesize-specs.agent.md` | `.github/agents/repodoc-synthesize-specs.agent.md` |
+| GitHub Copilot | `src/it/copilot/agents/expand-specs.agent.md` | `.github/agents/repodoc-expand-specs.agent.md` |
+| GitHub Copilot | `src/it/copilot/agents/implement-specs.agent.md` | `.github/agents/repodoc-implement-specs.agent.md` |
+| GitHub Copilot | `src/it/copilot/agents/implement-spec-worker.agent.md` | `.github/agents/repodoc-implement-spec-worker.agent.md` |
+| GitHub Copilot | `src/it/copilot/agents/scout-spec-worker.agent.md` | `.github/agents/repodoc-scout-spec-worker.agent.md` |
+| GitHub Copilot | `src/it/copilot/agents/review-spec-worker.agent.md` | `.github/agents/repodoc-review-spec-worker.agent.md` |
+| GitHub Copilot | `src/it/skills/spec-expand/SKILL.md` | `.agents/skills/repodoc-spec-expand/SKILL.md` (se non già scritto da Codex) |
 
 La skill `repodoc-spec-expand` è un unico contenuto sorgente, copiato nel percorso di scoperta nativo di ciascuno strumento selezionato: `.claude/skills/` per Claude Code, `.agents/skills/` per Codex e Copilot CLI (che lo condividono). Se sia Codex sia Copilot sono selezionati, il file viene scritto una sola volta.
 
@@ -126,15 +126,15 @@ mkdir -p <repository-target>/.claude \
          <repository-target>/.github \
          <repository-target>/repodoc
 
-cp it/claude-code/CLAUDE.md <repository-target>/.claude/CLAUDE.md
-cp it/codex/AGENTS.md <repository-target>/AGENTS.md
-cp it/copilot/copilot-instructions.md <repository-target>/.github/copilot-instructions.md
+cp src/it/claude-code/CLAUDE.md <repository-target>/.claude/CLAUDE.md
+cp src/it/codex/AGENTS.md <repository-target>/AGENTS.md
+cp src/it/copilot/copilot-instructions.md <repository-target>/.github/copilot-instructions.md
 
-cat it/repodoc/memory-protocol-core.md it/repodoc/backends/github.md > <repository-target>/repodoc/memory-protocol.md
+cat src/it/repodoc/memory-protocol-core.md src/it/repodoc/backends/github.md > <repository-target>/repodoc/memory-protocol.md
 # poi sostituisci a mano <owner>/<repo> nel file appena creato
 
-cp it/chatgpt/instruction.md <repository-target>/repodoc/chatgpt-instruction.md
-cp it/claude/instruction.md <repository-target>/repodoc/claude-chat-instruction.md
+cp src/it/chatgpt/instruction.md <repository-target>/repodoc/chatgpt-instruction.md
+cp src/it/claude/instruction.md <repository-target>/repodoc/claude-chat-instruction.md
 ```
 
 ## Note
@@ -169,6 +169,10 @@ Riesegui l'installer per ottenere protocollo e `repodoc-implement-specs` aggiorn
 
 Riesegui l’installer per installare `repodoc.yaml` alla radice e aggiornare protocollo, agenti e skill. La configurazione esistente è sempre preservata, anche sovrascrivendo tutti gli altri file. Tutti gli strumenti leggono la stessa mappa YAML piatta; significato e default dei parametri sono documentati nei commenti dello YAML. Imposta `exclude_ui_tests: true` per escludere i test UI, imposta `local_config_path` verso uno YAML privato esterno per i dati Azure, SQL e degli altri servizi, `base_branch` e `use_worktree`. Leggi i commenti di ogni parametro in `repodoc.yaml`; il protocollo installato descrive le regole comuni di esecuzione.
 
-Tieni la configurazione locale compilata fuori dalla repository; `shared/local-config.example.yaml` è un modello di struttura vuoto e non viene installato automaticamente. I file `repodoc.yaml` versionati esistenti sono preservati: sposta eventuali dati dei servizi fuori da essi prima dell’uso.
+Tieni la configurazione locale compilata fuori dalla repository; `src/shared/local-config.example.yaml` è un modello di struttura vuoto e non viene installato automaticamente. I file `repodoc.yaml` versionati esistenti sono preservati: sposta eventuali dati dei servizi fuori da essi prima dell’uso.
 
 Usa `custom_instructions` (stringa YAML multilinea) per le regole Git/workflow di progetto. Prevalgono sui default di protocollo/agenti in conflitto; null/vuota usa quei default. Il template installato crea nuove SPEC su `base_branch` senza PR, crea ogni feature implementativa dal padre del batch, la integra nel padre dopo i controlli del worker, poi integra/pubblica il batch completo revisionato indipendentemente su `base_branch`. Integra solo l’orchestratore; il completamento richiede ancora verifica finale/remota e tag. Scelgono anche il flusso di implementazione: il template usa `batch-parent`; senza una scelta il protocollo ripiega su `per-spec`. `max_review_cycles` (default 3) fissa i cicli di revisione/correzione per SPEC. Un `repodoc.yaml` esistente è preservato: aggiungi manualmente i nuovi campi come `custom_instructions` e `max_review_cycles`.
+
+## Note di aggiornamento alla 1.17
+
+Non retrocompatibile con la 1.16 e precedenti: nella repository sorgente template, configurazione condivisa e catalogo dei componenti sono stati spostati sotto `src/`. Gli installer della 1.16 e precedenti scaricano dai vecchi percorsi e falliscono, quindi esegui sempre l’`install.py` corrente. File installati e destinazioni non cambiano e un `repodoc.yaml` esistente resta preservato.

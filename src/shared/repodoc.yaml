@@ -27,8 +27,8 @@ exclude_ui_tests: false
 # The coding agent reads it from the machine's filesystem, including without UI.
 # Nei worker passa solo il percorso risolto, mai il contenuto o i secret.
 # Pass only the resolved path to workers, never the contents or secrets.
-# Modello vuoto nei sorgenti RepoDoc: shared/local-config.example.yaml
-# Empty example in RepoDoc sources: shared/local-config.example.yaml
+# Modello vuoto nei sorgenti RepoDoc: src/shared/local-config.example.yaml
+# Empty example in RepoDoc sources: src/shared/local-config.example.yaml
 local_config_path: null
 
 # Branch base da cui creare ogni feature e verso cui integrare il risultato.

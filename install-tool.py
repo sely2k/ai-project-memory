@@ -6,7 +6,7 @@
 
 Deliberately separate from install.py, which stays a deterministic, agent-free
 script for the initial bootstrap. This tool instead lets you pick individual
-agents/skills/plugins from repodoc/catalog.json and, for each selected CLI,
+agents/skills/plugins from src/shared/catalog.json and, for each selected CLI,
 shells out to that CLI's own non-interactive mode so a real agent session
 checks whether the component is already installed, decides whether to update
 it, and writes the file itself — instead of a blind file copy.

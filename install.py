@@ -5,8 +5,9 @@
 
 SOURCE_REPOSITORY = "https://github.com/sely2k/ai-project-memory"
 SOURCE_BRANCH = "main"
+SOURCE_DIR = "src"
 DEFAULT_GITHUB_OWNER = "sely2k"
-REPODOC_VERSION = "1.16.0"
+REPODOC_VERSION = "1.17.0"
 
 from pathlib import Path
 import json
@@ -38,9 +39,9 @@ CONFIG_DESTINATION = "repodoc.yaml"
 # GitHub PR from chat; doctor stays read-only; implementation uses code branches.
 #
 # AGENT_FILES, SKILL_FILE, and SKILL_DESTINATIONS are derived from CATALOG
-# (repodoc/catalog.json), the single source of truth shared with install-tool.py's
+# (src/shared/catalog.json), the single source of truth shared with install-tool.py's
 # per-component selection. See load_catalog() below.
-CATALOG_FILE = "repodoc/catalog.json"
+CATALOG_FILE = "catalog.json"
 GITHUB_BACKEND = "repodoc/backends/github.md"
 MANAGED_TOOLS = {"claude-code", "codex", "copilot"}
 MANAGED_BLOCK_START = "<!-- repodoc:start -->"
@@ -208,13 +209,13 @@ def source_coordinates() -> tuple[str, str]:
 def template_base_urls() -> tuple[str, ...]:
     owner, repository = source_coordinates()
     return (
-        f"https://raw.githubusercontent.com/{owner}/{repository}/{SOURCE_BRANCH}",
-        f"https://cdn.jsdelivr.net/gh/{owner}/{repository}@{SOURCE_BRANCH}",
+        f"https://raw.githubusercontent.com/{owner}/{repository}/{SOURCE_BRANCH}/{SOURCE_DIR}",
+        f"https://cdn.jsdelivr.net/gh/{owner}/{repository}@{SOURCE_BRANCH}/{SOURCE_DIR}",
     )
 
 
 def read_template(language: str, relative_path: str) -> str:
-    local_path = Path(__file__).resolve().parent / language / relative_path
+    local_path = Path(__file__).resolve().parent / SOURCE_DIR / language / relative_path
     if local_path.is_file():
         return local_path.read_text(encoding="utf-8")
 
@@ -230,22 +231,12 @@ def read_template(language: str, relative_path: str) -> str:
 
 
 def load_catalog() -> dict:
-    """Load repodoc/catalog.json: the shared source of truth for agents and skills,
-    used both to build AGENT_FILES/SKILL_FILE/SKILL_DESTINATIONS below and by
-    install-tool.py's per-component selection."""
-    local_path = Path(__file__).resolve().parent / CATALOG_FILE
-    if local_path.is_file():
-        return json.loads(local_path.read_text(encoding="utf-8"))
-
-    errors = []
-    for base_url in template_base_urls():
-        url = f"{base_url}/{CATALOG_FILE}"
-        try:
-            with urlopen(url, timeout=30) as response:
-                return json.loads(response.read().decode("utf-8"))
-        except (HTTPError, URLError, TimeoutError) as error:
-            errors.append(f"{url}: {error}")
-    raise RuntimeError("Could not load repodoc/catalog.json from any source:\n- " + "\n- ".join(errors))
+    """Load the component catalog shared by both installers."""
+    try:
+        content = read_template("shared", CATALOG_FILE)
+    except RuntimeError as error:
+        raise RuntimeError(f"Could not load the component catalog {SOURCE_DIR}/shared/{CATALOG_FILE}.\n{error}") from error
+    return json.loads(content)
 
 
 def agent_files_from_catalog(catalog: dict) -> dict[str, list[tuple[str, str]]]:
